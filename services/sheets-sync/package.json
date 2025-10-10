@@ -2,11 +2,21 @@
   "name": "@arbitrage/services-sheets-sync",
   "version": "1.0.0",
   "type": "module",
+  "engines": { "node": ">=18.17" },
   "scripts": {
-    "start": "node --env-file=../../.env ./src/index.js"
+    "start": "tsx --openssl-legacy-provider --env-file=../../.env ./src/index.ts",
+    "build": "tsc"
   },
   "dependencies": {
-    "googleapis": "^131.0.0",
-    "google-auth-library": "^9.14.1"
+    "google-auth-library": "^9.14.1",
+    "googleapis": "^133.0.0",
+    "dotenv": "^16.4.5",
+    "@arbitrage/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "@types/node": "^20.11.30",
+    "tsx": "^4.19.0"
   }
 }
+

@@ -1,17 +1,19 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "rootDir": "./src",
     "outDir": "./dist",
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "moduleResolution": "Node",
-    "resolveJsonModule": true
+    "rootDir": "../../",
+    "composite": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
+    "baseUrl": "../../",
+    "paths": {
+      "@shared/*": ["shared/*"]
+    }
   },
-  "include": ["src/**/*.ts"],
+  "include": ["services/pyth-signal-watcher/src/**/*.ts", "config/**/*.ts"],
+  "references": [
+    { "path": "../../shared" }
+  ],
   "exclude": ["node_modules", "dist"]
 }
 

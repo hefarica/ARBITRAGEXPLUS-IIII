@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "../../",
+    "composite": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
+    "baseUrl": "../../",
+    "paths": {
+      "@shared/*": ["shared/*"]
+    }
+  },
+  "include": ["services/sheets-sync/src/**/*.ts", "shared/**/*.ts"],
+  "references": [
+    { "path": "../../shared" }
+  ],
+  "exclude": ["node_modules", "dist"]
+}
+

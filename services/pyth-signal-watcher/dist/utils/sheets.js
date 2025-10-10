@@ -1,17 +1,20 @@
 import { google } from 'googleapis';
-import { JWT } from 'google-auth-library';
+import { GoogleAuth } from 'google-auth-library';
 let cache = { byRoute: new Map(), ts: 0 };
 export async function loadThresholds(sheetId, saB64) {
     const now = Date.now();
     if (now - cache.ts < 5000 && cache.byRoute.size)
         return cache.byRoute; // 5s cache
     const creds = JSON.parse(Buffer.from(saB64, 'base64').toString('utf8'));
-    const auth = new JWT({ email: creds.client_email, key: creds.private_key, scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
+    const auth = new GoogleAuth({
+        credentials: creds,
+        scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    });
     const sheets = google.sheets({ version: 'v4', auth });
     const { data } = await sheets.spreadsheets.values.get({ spreadsheetId: sheetId, range: 'ROUTES!A1:H' });
     const rows = data.values || [];
     const head = rows[0].map((h) => h.trim());
-    const objs = rows.slice(1).map(r => Object.fromEntries(head.map((k, i) => [k, r[i] ?? ''])));
+    const objs = rows.slice(1).map((r) => Object.fromEntries(head.map((k, i) => [k, r[i] ?? ''])));
     const m = new Map();
     for (const o of objs) {
         if ((o['Activo?'] || '').toUpperCase() !== 'TRUE')

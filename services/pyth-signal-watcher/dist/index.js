@@ -1,56 +1,78 @@
 import 'dotenv/config';
-import { loadChainsFromSheet } from '../../../config/loader.js';
-import { loadThresholds } from './utils/sheets.js';
+import { loadChainsFromSheet, loadRoutesFromSheet } from '../../../config/loader.ts';
 import { getPythRefPrice } from './utils/pyth.js';
 import { UniswapV3SubgraphSource } from './dex/UniswapV3SubgraphSource.js';
-const SHEET_ID = process.env.SHEET_ID;
-const SA = process.env.SERVICE_ACCOUNT_JSON_BASE64;
+import { DEX_CONFIGS } from './dex/dex-config.js';
+import { ensureSheetExists } from '../../../shared/sheets-client.js';
+const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
+const SA = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 const FAST_TICK_MS = Number(process.env.FAST_TICK_MS || 50);
+const SHEET_REFRESH_INTERVAL_MS = Number(process.env.SHEET_REFRESH_INTERVAL_MS || 60000); // Refresh every 60 seconds by default
 const routeState = new Map();
 async function main() {
-    // These will eventually come from Sheets
-    const chains = await loadChainsFromSheet(SHEET_ID, SA);
-    const thresholds = await loadThresholds(SHEET_ID, SA);
-    // Placeholder for now, these should be dynamically created based on Sheets config
-    const exampleChainId = 1; // Ethereum Mainnet
-    const examplePoolAddress = "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8"; // WETH/USDC 0.05% pool on Uniswap V3
-    const uniswapSource = new UniswapV3SubgraphSource(exampleChainId, examplePoolAddress);
-    uniswapSource.onTick((tick) => {
-        let state = routeState.get(tick.routeId);
+    await ensureSheetExists(SPREADSHEET_ID, "Chains");
+    await ensureSheetExists(SPREADSHEET_ID, "Routes");
+    let chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
+    let routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
+    const dexSources = [];
+    for (const config of DEX_CONFIGS) {
+        const uniswapSource = new UniswapV3SubgraphSource(config.chainId, config.poolAddress, config.subgraphUrl, config.routeId);
+        uniswapSource.onTick((tick) => {
+            let state = routeState.get(tick.routeId);
+            if (!state) {
+                state = {};
+                routeState.set(tick.routeId, state);
+            }
+            state.lastMid = tick.mid;
+            // console.log(`DEX Tick for ${tick.routeId}: ${tick.mid}`);
+        });
+        dexSources.push(uniswapSource);
+        await uniswapSource.start();
+    }
+    // Initialize routeState with data from sheets
+    for (const route of routes) {
+        let state = routeState.get(route.routeId);
         if (!state) {
             state = {};
-            routeState.set(tick.routeId, state);
+            routeState.set(route.routeId, state);
         }
-        state.lastMid = tick.mid;
-        // console.log(`DEX Tick for ${tick.routeId}: ${tick.mid}`);
-    });
-    await uniswapSource.start();
+        state.pythFeedId = route.pythFeedId;
+        state.thresholdBps = route.thresholdBps;
+    }
+    // Periodically refresh routes and thresholds from sheets
     setInterval(async () => {
-        // refresh thresholds (cached)
-        // await loadThresholds(SHEET_ID, SA); // Disabled for now as Sheets is pending
+        console.log("Refreshing routes and chains from Google Sheets...");
+        chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
+        routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
+        for (const route of routes) {
+            let state = routeState.get(route.routeId);
+            if (!state) {
+                state = {};
+                routeState.set(route.routeId, state);
+            }
+            state.pythFeedId = route.pythFeedId;
+            state.thresholdBps = route.thresholdBps;
+        }
+    }, SHEET_REFRESH_INTERVAL_MS);
+    setInterval(async () => {
         // evaluate triggers
         for (const [routeId, st] of routeState.entries()) {
-            // const th = thresholds.get(routeId); // Disabled for now as Sheets is pending
-            const th = { pythFeedId: "0xff61494a906cecd56715732721e3571b806601bc483200000000000000000000", thresholdBps: 50 }; // Placeholder threshold
-            if (!th || st.lastMid === undefined)
+            if (!st.thresholdBps || st.lastMid === undefined)
                 continue;
-            if (th.pythFeedId && (st.lastPyth === undefined || Math.random() < 0.1)) {
-                // refresh pyth price occasionally or when absent; off-chain, free
+            if (st.pythFeedId && (st.lastPyth === undefined || Math.random() < 0.1)) {
                 try {
-                    st.lastPyth = await getPythRefPrice(th.pythFeedId);
+                    st.lastPyth = await getPythRefPrice(st.pythFeedId);
                 }
                 catch (e) {
-                    console.error(`Error fetching Pyth price for ${th.pythFeedId}:`, e);
+                    console.error(`Error fetching Pyth price for ${st.pythFeedId}:`, e);
                 }
             }
             if (st.lastPyth !== undefined) {
                 st.spreadBps = ((st.lastMid - st.lastPyth) / st.lastPyth) * 1e4;
             }
-            // Emit opportunity to your executor queue if abs(spread) > threshold
-            if (st.spreadBps !== undefined && Math.abs(st.spreadBps) > (th.thresholdBps || 0)) {
+            if (st.spreadBps !== undefined && Math.abs(st.spreadBps) > (st.thresholdBps || 0)) {
                 console.log(`Opportunity for ${routeId}: Spread ${st.spreadBps?.toFixed(2)} bps (DEX: ${st.lastMid}, Pyth: ${st.lastPyth})`);
                 // TODO: push to executor (IPC / message queue)
-                // e.g., process.stdout.write(JSON.stringify({ type:\'OPP\', routeId, spread: st.spreadBps }) + \'\n\');
             }
         }
     }, FAST_TICK_MS);

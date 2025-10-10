@@ -1,0 +1,21 @@
+{
+  "name": "@arbitrage/services-sheets-poc",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "start": "node -r dotenv/config ./dist/index.js",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.14.1",
+    "googleapis": "^133.0.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "@types/node": "^20.11.30",
+    "tsx": "^4.19.0"
+  }
+}
+

@@ -1,5 +1,6 @@
 {
   "name": "arbitragex-supreme-dashboard",
+  "type": "module",
   "version": "3.6.0",
   "private": true,
   "scripts": {
