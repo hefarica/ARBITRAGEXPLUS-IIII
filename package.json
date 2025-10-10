@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "dev:local": "tsx server.ts",
-    "build": "next build",
+    "build": "pnpm -r build",
     "start": "NODE_ENV=production tsx server.ts",
     "start:local": "NODE_ENV=production tsx server.ts",
     "lint": "next lint",

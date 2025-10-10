@@ -1,0 +1,7 @@
+packages:
+  - 'contracts'
+  - 'services/*'
+  - 'deploy'
+  - 'config'
+  - 'docs'
+

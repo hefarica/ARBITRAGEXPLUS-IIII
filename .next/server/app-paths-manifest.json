@@ -1,0 +1,17 @@
+{
+  "/_not-found": "app/_not-found.js",
+  "/assets/page": "app/assets/page.js",
+  "/alerts/page": "app/alerts/page.js",
+  "/config/page": "app/config/page.js",
+  "/metrics/page": "app/metrics/page.js",
+  "/admin/chains/page": "app/admin/chains/page.js",
+  "/simulator/page": "app/simulator/page.js",
+  "/analytics/page": "app/analytics/page.js",
+  "/admin/assets/page": "app/admin/assets/page.js",
+  "/rpc-monitor/page": "app/rpc-monitor/page.js",
+  "/testnet-guide/page": "app/testnet-guide/page.js",
+  "/wallets/page": "app/wallets/page.js",
+  "/page": "app/page.js",
+  "/executions/page": "app/executions/page.js",
+  "/api/proxy/route": "app/api/proxy/route.js"
+}

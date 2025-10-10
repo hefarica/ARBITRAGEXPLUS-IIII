@@ -1,0 +1,15 @@
+{
+  "name": "@arbitrage/deploy",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @arbitrage/contracts build",
+    "deploy:executor": "ts-node src/deploy-executor.ts"
+  },
+  "dependencies": {
+    "ethers": "^6.13.2",
+    "ts-node": "^10.9.2",
+    "googleapis": "^131.0.0",
+    "google-auth-library": "^9.14.1"
+  }
+}
