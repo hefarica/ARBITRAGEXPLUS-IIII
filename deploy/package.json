@@ -4,12 +4,15 @@
   "type": "module",
   "scripts": {
     "build": "pnpm --filter @arbitrage/contracts build",
-    "deploy:executor": "ts-node src/deploy-executor.ts"
+    "deploy:executor": "tsx src/deploy-executor.ts"
   },
   "dependencies": {
     "ethers": "^6.13.2",
-    "ts-node": "^10.9.2",
+    "google-auth-library": "^9.14.1",
     "googleapis": "^131.0.0",
-    "google-auth-library": "^9.14.1"
+    "ts-node": "^10.9.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6"
   }
 }

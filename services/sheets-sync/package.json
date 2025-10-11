@@ -2,21 +2,26 @@
   "name": "@arbitrage/services-sheets-sync",
   "version": "1.0.0",
   "type": "module",
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
     "start": "tsx --openssl-legacy-provider --env-file=../../.env ./src/index.ts",
     "build": "tsc"
   },
   "dependencies": {
+    "@arbitrage/shared": "workspace:*",
+    "@sentry/integrations": "^7.114.0",
+    "@sentry/node": "^10.19.0",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.36.4",
     "google-auth-library": "^9.14.1",
     "googleapis": "^133.0.0",
-    "dotenv": "^16.4.5",
-    "@arbitrage/shared": "workspace:*"
+    "pg": "^8.11.5"
   },
   "devDependencies": {
-    "typescript": "^5.5.4",
     "@types/node": "^20.11.30",
-    "tsx": "^4.19.0"
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4"
   }
 }
-

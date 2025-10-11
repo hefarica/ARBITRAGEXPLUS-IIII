@@ -1,0 +1,1 @@
+export type Thresholds={GAP_MIN:number;GAP_MAX:number;MIN_ROI:number;MAX_SLIPP:number;MIN_LIQ:number;RISK_BUDGET:number;K:number;STALENESS:number;LAT_MS:number;WRITE_MS:number;TOPN:number;ABORT_GAS:number;};

@@ -1,0 +1,10 @@
+{
+  "1": "https://eth.publicrpc.com",
+  "137": "https://polygon.publicrpc.com",
+  "56": "https://bsc.publicrpc.com",
+  "42161": "https://arbitrum.publicrpc.com",
+  "8453": "https://base.publicrpc.com",
+  "10": "https://optimism.publicrpc.com",
+  "43114": "https://avalanche.publicrpc.com",
+  "250": "https://fantom.publicrpc.com"
+}

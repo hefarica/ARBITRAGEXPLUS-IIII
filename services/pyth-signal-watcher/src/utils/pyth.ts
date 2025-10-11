@@ -1,6 +1,6 @@
 import { PriceServiceConnection } from '@pythnetwork/price-service-client';
 
-const PYTH_HERMES_ENDPOINT = process.env.PYTH_HERMES_ENDPOINT || 'https://hermes.pyth.network';
+const PYTH_HERMES_ENDPOINT = process.env.PYTH_HERMES_HTTP_ENDPOINT || 'https://hermes.pyth.network';
 
 const connection = new PriceServiceConnection(PYTH_HERMES_ENDPOINT, {
   priceFeedRequestConfig: {

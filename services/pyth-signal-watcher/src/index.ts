@@ -1,96 +1,118 @@
 import 'dotenv/config';
-import { loadChainsFromSheet, loadRoutesFromSheet } from '../../../config/loader.js';
-import { getPythRefPrice } from './utils/pyth.js';
-import { UniswapV3SubgraphSource } from './dex/UniswapV3SubgraphSource.js';
-import { DexTick } from './dex/DexPriceSource.js';
-import { DEX_CONFIGS, DexPoolConfig } from './dex/dex-config.js';
-import { ensureSheetExists } from '../../../shared/sheets-client.js';
+import { WebSocketServer } from 'ws';
+import { runWatcher } from './pyth.js';
+import { bus } from './bus.js';
+import { spawn } from 'child_process';
+import WebSocket from 'ws';
+import * as Sentry from "@sentry/node";
+import http from "http"; // Importar módulo http para el servidor de métricas
+import { register, activeRoutesMonitored } from "./metrics.js";
 
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID!;
-const SA = process.env.GOOGLE_APPLICATION_CREDENTIALS!;
-const FAST_TICK_MS = Number(process.env.FAST_TICK_MS || 50);
-const SHEET_REFRESH_INTERVAL_MS = Number(process.env.SHEET_REFRESH_INTERVAL_MS || 60000); // Refresh every 60 seconds by default
-
-type RouteState = {
-  lastMid?: number;
-  lastPyth?: number;
-  spreadBps?: number;
-  pythFeedId?: string;
-  thresholdBps?: number;
-};
-
-const routeState = new Map<string, RouteState>();
-
-async function main() {
-  await ensureSheetExists(SPREADSHEET_ID, "Chains");
-  await ensureSheetExists(SPREADSHEET_ID, "Routes");
-
-  let chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
-  let routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
-
-  const dexSources: UniswapV3SubgraphSource[] = [];
-
-  for (const config of DEX_CONFIGS) {
-    const uniswapSource = new UniswapV3SubgraphSource(config.chainId, config.poolAddress, config.subgraphUrl, config.routeId);
-
-    uniswapSource.onTick((tick: DexTick) => {
-      let state = routeState.get(tick.routeId);
-      if (!state) {
-        state = {};
-        routeState.set(tick.routeId, state);
-      }
-      state.lastMid = tick.mid;
-      // console.log(`DEX Tick for ${tick.routeId}: ${tick.mid}`);
-    });
-    dexSources.push(uniswapSource);
-    await uniswapSource.start();
-  }
-
-  // Initialize routeState with data from sheets
-  for (const route of routes) {
-    let state = routeState.get(route.routeId);
-    if (!state) {
-      state = {};
-      routeState.set(route.routeId, state);
-    }
-    state.pythFeedId = route.pythFeedId;
-    state.thresholdBps = route.thresholdBps;
-  }
-
-  // Periodically refresh routes and thresholds from sheets
-  setInterval(async () => {
-    console.log("Refreshing routes and chains from Google Sheets...");
-    chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
-    routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
-    for (const route of routes) {
-      let state = routeState.get(route.routeId);
-      if (!state) {
-        state = {};
-        routeState.set(route.routeId, state);
-      }
-      state.pythFeedId = route.pythFeedId;
-      state.thresholdBps = route.thresholdBps;
-    }
-  }, SHEET_REFRESH_INTERVAL_MS);
-
-  setInterval(async () => {
-    // evaluate triggers
-    for (const [routeId, st] of routeState.entries()) {
-      if (!st.thresholdBps || st.lastMid === undefined) continue;
-
-      if (st.pythFeedId && (st.lastPyth === undefined || Math.random() < 0.1)) {
-        try { st.lastPyth = await getPythRefPrice(st.pythFeedId); } catch (e) { console.error(`Error fetching Pyth price for ${st.pythFeedId}:`, e); }
-      }
-      if (st.lastPyth !== undefined) {
-        st.spreadBps = ( (st.lastMid - st.lastPyth) / st.lastPyth ) * 1e4;
-      }
-      if (st.spreadBps !== undefined && Math.abs(st.spreadBps) > (st.thresholdBps || 0)) {
-        console.log(`Opportunity for ${routeId}: Spread ${st.spreadBps?.toFixed(2)} bps (DEX: ${st.lastMid}, Pyth: ${st.lastPyth})`);
-        // TODO: push to executor (IPC / message queue)
-      }
-    }
-  }, FAST_TICK_MS);
+// Inicializar Sentry
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.ENVIRONMENT || "development",
+    tracesSampleRate: 1.0,
+    integrations: [
+      new Sentry.Integrations.Http({ tracing: true }),
+      new Sentry.Integrations.Undici(),
+    ],
+  });
+  console.log("[pyth-signal-watcher] Sentry initialized.");
+} else {
+  console.warn("[pyth-signal-watcher] Sentry DSN not provided. Sentry will not be initialized.");
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+const wss = new WebSocketServer({ port: Number(process.env.WS_PORT || 8088) });
+wss.on('connection', (ws) => {
+  const f = (m: any) => ws.readyState === 1 && ws.send(JSON.stringify({ topic: 'signals.best', data: m }));
+  bus.on('signals.best', f);
+  ws.on('close', () => bus.off('signals.best', f));
+});
+
+wss.on("error", (error) => {
+  console.error("[pyth-signal-watcher] WebSocketServer error:", error);
+  Sentry.captureException(error);
+});
+
+async function getSheetDataFromPython(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const pythonProcess = spawn('python3', ['../../scripts/gsheets_client/main.py']);
+    let data = '';
+    let error = '';
+
+    pythonProcess.stdout.on('data', (chunk) => {
+      data += chunk.toString();
+    });
+
+    pythonProcess.stderr.on('data', (chunk) => {
+      error += chunk.toString();
+    });
+
+    pythonProcess.on('close', (code) => {
+      if (code !== 0) {
+        const err = new Error(`Python script exited with code ${code}: ${error}`);
+        console.error(err.message);
+        Sentry.captureException(err);
+        return reject(err);
+      }
+      resolve(data);
+    });
+  });
+}
+
+async function startPythWatcher() {
+  try {
+    console.log('Fetching initial sheet data from Python script...');
+    const sheetData = await getSheetDataFromPython();
+    console.log('Sheet data received from Python script:', sheetData);
+
+    // Conectar a ts-motor
+    const tsMotorWsUrl = process.env.TS_MOTOR_WS_URL || 'ws://localhost:7071';
+    const tsMotorWs = new WebSocket(tsMotorWsUrl);
+
+    tsMotorWs.onopen = () => {
+      console.log(`Connected to ts-motor at ${tsMotorWsUrl}`);
+    };
+
+    tsMotorWs.onerror = (error) => {
+      console.error(`ts-motor WebSocket error:`, error);
+      Sentry.captureException(error);
+    };
+
+    tsMotorWs.onclose = () => {
+      console.log(`Disconnected from ts-motor at ${tsMotorWsUrl}`);
+      // Implementar lógica de reconexión si es necesario
+    };
+
+    runWatcher(process.env.SPREADSHEET_ID!, tsMotorWs);
+    console.log('Pyth Signal Watcher started with sheet data integration and ts-motor WebSocket.');
+  } catch (error) {
+    console.error('Failed to start Pyth Watcher due to sheet data error or WebSocket connection error:', error);
+    Sentry.captureException(error);
+  }
+}
+
+startPythWatcher().catch((e) => {
+  console.error("[pyth-signal-watcher] Fatal error during startup:", e);
+  Sentry.captureException(e);
+});
+
+// Servidor HTTP para exponer métricas de Prometheus
+const metricsPort = Number(process.env.METRICS_PORT || 9090); // Puerto para métricas
+const metricsServer = http.createServer(async (req, res) => {
+  if (req.url === "/metrics") {
+    res.setHeader("Content-Type", register.contentType);
+    res.end(await register.metrics());
+  } else {
+    res.writeHead(404).end("Not Found");
+  }
+});
+
+metricsServer.listen(metricsPort, () => {
+  console.log(`[pyth-signal-watcher] Prometheus metrics exposed on http://localhost:${metricsPort}/metrics`);
+});
+
+console.log('Pyth Signal Watcher service started. Initializing sheet data fetch...');
 

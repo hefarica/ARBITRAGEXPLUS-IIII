@@ -14,13 +14,8 @@ const GET_POOL_DATA = gql `
   }
 `;
 export class UniswapV3SubgraphSource {
-    callbacks = [];
-    intervalId;
-    chainId;
-    poolAddress;
-    subgraphUrl;
-    routeId;
     constructor(chainId, poolAddress, subgraphUrl, routeId) {
+        this.callbacks = [];
         this.chainId = chainId;
         this.poolAddress = poolAddress;
         this.subgraphUrl = subgraphUrl;

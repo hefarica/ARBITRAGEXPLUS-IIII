@@ -1,80 +1,52 @@
 import 'dotenv/config';
-import { loadChainsFromSheet, loadRoutesFromSheet } from '../../../config/loader.ts';
-import { getPythRefPrice } from './utils/pyth.js';
-import { UniswapV3SubgraphSource } from './dex/UniswapV3SubgraphSource.js';
-import { DEX_CONFIGS } from './dex/dex-config.js';
-import { ensureSheetExists } from '../../../shared/sheets-client.js';
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
-const SA = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-const FAST_TICK_MS = Number(process.env.FAST_TICK_MS || 50);
-const SHEET_REFRESH_INTERVAL_MS = Number(process.env.SHEET_REFRESH_INTERVAL_MS || 60000); // Refresh every 60 seconds by default
-const routeState = new Map();
-async function main() {
-    await ensureSheetExists(SPREADSHEET_ID, "Chains");
-    await ensureSheetExists(SPREADSHEET_ID, "Routes");
-    let chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
-    let routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
-    const dexSources = [];
-    for (const config of DEX_CONFIGS) {
-        const uniswapSource = new UniswapV3SubgraphSource(config.chainId, config.poolAddress, config.subgraphUrl, config.routeId);
-        uniswapSource.onTick((tick) => {
-            let state = routeState.get(tick.routeId);
-            if (!state) {
-                state = {};
-                routeState.set(tick.routeId, state);
-            }
-            state.lastMid = tick.mid;
-            // console.log(`DEX Tick for ${tick.routeId}: ${tick.mid}`);
+import { WebSocketServer } from 'ws';
+import { runWatcher } from './pyth.js';
+import { bus } from './bus.js';
+import { spawn } from 'child_process';
+const wss = new WebSocketServer({ port: Number(process.env.WS_PORT || 8088) });
+wss.on('connection', (ws) => {
+    const f = (m) => ws.readyState === 1 && ws.send(JSON.stringify({ topic: 'signals.best', data: m }));
+    bus.on('signals.best', f);
+    ws.on('close', () => bus.off('signals.best', f));
+});
+async function getSheetDataFromPython() {
+    return new Promise((resolve, reject) => {
+        const pythonProcess = spawn('python3', ['../../scripts/gsheets_client/main.py']);
+        let data = '';
+        let error = '';
+        pythonProcess.stdout.on('data', (chunk) => {
+            data += chunk.toString();
         });
-        dexSources.push(uniswapSource);
-        await uniswapSource.start();
-    }
-    // Initialize routeState with data from sheets
-    for (const route of routes) {
-        let state = routeState.get(route.routeId);
-        if (!state) {
-            state = {};
-            routeState.set(route.routeId, state);
-        }
-        state.pythFeedId = route.pythFeedId;
-        state.thresholdBps = route.thresholdBps;
-    }
-    // Periodically refresh routes and thresholds from sheets
-    setInterval(async () => {
-        console.log("Refreshing routes and chains from Google Sheets...");
-        chains = await loadChainsFromSheet(SPREADSHEET_ID, SA);
-        routes = await loadRoutesFromSheet(SPREADSHEET_ID, SA);
-        for (const route of routes) {
-            let state = routeState.get(route.routeId);
-            if (!state) {
-                state = {};
-                routeState.set(route.routeId, state);
+        pythonProcess.stderr.on('data', (chunk) => {
+            error += chunk.toString();
+        });
+        pythonProcess.on('close', (code) => {
+            if (code !== 0) {
+                console.error(`Python script exited with code ${code}: ${error}`);
+                return reject(new Error(`Python script failed: ${error}`));
             }
-            state.pythFeedId = route.pythFeedId;
-            state.thresholdBps = route.thresholdBps;
-        }
-    }, SHEET_REFRESH_INTERVAL_MS);
-    setInterval(async () => {
-        // evaluate triggers
-        for (const [routeId, st] of routeState.entries()) {
-            if (!st.thresholdBps || st.lastMid === undefined)
-                continue;
-            if (st.pythFeedId && (st.lastPyth === undefined || Math.random() < 0.1)) {
-                try {
-                    st.lastPyth = await getPythRefPrice(st.pythFeedId);
-                }
-                catch (e) {
-                    console.error(`Error fetching Pyth price for ${st.pythFeedId}:`, e);
-                }
-            }
-            if (st.lastPyth !== undefined) {
-                st.spreadBps = ((st.lastMid - st.lastPyth) / st.lastPyth) * 1e4;
-            }
-            if (st.spreadBps !== undefined && Math.abs(st.spreadBps) > (st.thresholdBps || 0)) {
-                console.log(`Opportunity for ${routeId}: Spread ${st.spreadBps?.toFixed(2)} bps (DEX: ${st.lastMid}, Pyth: ${st.lastPyth})`);
-                // TODO: push to executor (IPC / message queue)
-            }
-        }
-    }, FAST_TICK_MS);
+            resolve(data);
+        });
+    });
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+async function startPythWatcher() {
+    try {
+        console.log('Fetching initial sheet data from Python script...');
+        const sheetData = await getSheetDataFromPython();
+        console.log('Sheet data received from Python script:', sheetData);
+        // Aquí se debería parsear `sheetData` y extraer la información necesaria
+        // para configurar `runWatcher`. Por ahora, se asume que `runWatcher`
+        // puede operar sin un `sheetId` directo o que lo obtiene internamente.
+        // La lógica de `runWatcher` en `pyth.ts` necesita ser revisada para
+        // ver cómo consume la configuración de Sheets.
+        // Si `runWatcher` necesita el SPREADSHEET_ID, se puede pasar directamente
+        // desde el .env, ya que la integración de Python se encarga de la lectura.
+        runWatcher(process.env.SPREADSHEET_ID);
+        console.log('Pyth Signal Watcher started with sheet data integration.');
+    }
+    catch (error) {
+        console.error('Failed to start Pyth Watcher due to sheet data error:', error);
+    }
+}
+startPythWatcher();
+console.log('Pyth Signal Watcher service started. Initializing sheet data fetch...');

@@ -1,19 +1,11 @@
 {
-  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "../../",
-    "composite": true,
-    "tsBuildInfoFile": "./dist/.tsbuildinfo",
-    "baseUrl": "../../",
-    "paths": {
-      "@shared/*": ["shared/*"]
-    }
-  },
-  "include": ["services/pyth-signal-watcher/src/**/*.ts", "config/**/*.ts"],
-  "references": [
-    { "path": "../../shared" }
-  ],
-  "exclude": ["node_modules", "dist"]
+    "target": "ES2020",
+    "module": "ES2022",
+    "moduleResolution": "Node",
+    "outDir": "dist",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true
+  }
 }
-

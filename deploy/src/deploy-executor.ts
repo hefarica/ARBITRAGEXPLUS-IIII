@@ -6,7 +6,7 @@ import path from 'node:path';
 // NOTE: You should compile contracts beforehand (pnpm --filter @arbitrage/contracts build)
 // Then reference the JSON artifact produced by Hardhat.
 
-const ARTIFACT = path.resolve(process.cwd(), '../contracts/artifacts/contracts/src/Executor.sol/Executor.json');
+const ARTIFACT = path.resolve(process.cwd(), '../contracts/artifacts/src/Executor.sol/Executor.json');
 
 async function main() {
   const rpc = process.env.DEPLOY_RPC!;

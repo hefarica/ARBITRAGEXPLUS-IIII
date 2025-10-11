@@ -1,0 +1,12 @@
+{
+  "pyth": {
+    "address": "0xPYTH",
+    "priceId": "0x00"
+  },
+  "executor": {
+    "perChain": {
+      "1": "0x...",
+      "42161": "0x..."
+    }
+  }
+}
