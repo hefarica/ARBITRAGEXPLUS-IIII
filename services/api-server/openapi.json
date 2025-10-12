@@ -1,0 +1,571 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "ARBITRAGEXPLUS API Server (BFF)",
+    "version": "1.0.0",
+    "description": "Backend for Frontend (BFF) para el sistema ARBITRAGEXPLUS, proporcionando endpoints para monitoreo, configuración y ejecución de arbitraje."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Current server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Información del servicio",
+        "description": "Devuelve información básica sobre el servicio API, incluyendo su estado y los endpoints disponibles.",
+        "responses": {
+          "200": {
+            "description": "Información del servicio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "service": { "type": "string" },
+                    "version": { "type": "string" },
+                    "status": { "type": "string" },
+                    "endpoints": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Estado de salud del servicio",
+        "description": "Verifica el estado de salud del servidor API, incluyendo el lag del event loop y la conexión a la base de datos.",
+        "responses": {
+          "200": {
+            "description": "Estado de salud OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "uptime": { "type": "number" },
+                    "eventLoopLag": { "type": "object" },
+                    "database": { "type": "object" },
+                    "memory": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Estado agregado de los servicios",
+        "description": "Agrega y devuelve el estado de los latidos (heartbeats) de todos los servicios (BFF, Python Collector, Rust Engine, TS Executor) desde Redis.",
+        "responses": {
+          "200": {
+            "description": "Estado de los servicios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bff": { "type": "object" },
+                    "pythonCollector": { "type": "object" },
+                    "rustEngine": { "type": "object" },
+                    "tsExecutor": { "type": "object" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routes": {
+      "get": {
+        "summary": "Listar rutas de arbitraje",
+        "description": "Devuelve una lista de rutas de arbitraje, opcionalmente filtradas por estado activo.",
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "description": "Filtrar por rutas activas (1) o inactivas (0).",
+            "required": false,
+            "schema": { "type": "string", "enum": ["0", "1"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de rutas de arbitraje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "routes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "routeId": { "type": "string" },
+                          "baseAsset": { "type": "string" },
+                          "quoteAsset": { "type": "string" },
+                          "chainA": { "type": "string" },
+                          "chainB": { "type": "string" },
+                          "active": { "type": "boolean" },
+                          "createdAt": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routes/live": {
+      "get": {
+        "summary": "Rutas de arbitraje en vivo",
+        "description": "Devuelve las rutas de arbitraje finalizadas y listas para ejecución desde Redis.",
+        "responses": {
+          "200": {
+            "description": "Rutas de arbitraje en vivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "type": "object" } // El esquema detallado de la ruta puede ser complejo
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routes/top": {
+      "get": {
+        "summary": "Top N rutas de arbitraje",
+        "description": "Devuelve un snapshot de las top N rutas de arbitraje por prioridad.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Número máximo de rutas a devolver (por defecto 10).",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top N rutas de arbitraje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/latency": {
+      "get": {
+        "summary": "Latencia de RPCs",
+        "description": "Devuelve los datos de latencia de los proveedores de RPC desde Redis.",
+        "responses": {
+          "200": {
+            "description": "Datos de latencia de RPC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "summary": "Alertas del sistema",
+        "description": "Devuelve una lista de alertas registradas en Redis.",
+        "responses": {
+          "200": {
+            "description": "Lista de alertas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feeds/pyth/{symbol}": {
+      "get": {
+        "summary": "Feed de precios de Pyth",
+        "description": "Devuelve el último feed de precios de Pyth para un símbolo dado.",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "description": "Símbolo del activo (ej. ETH/USD).",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed de precios de Pyth",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "price": { "type": "number" },
+                    "conf": { "type": "number" },
+                    "stalenessSec": { "type": "number" },
+                    "ok": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Feed de Pyth no encontrado para el símbolo."
+          }
+        }
+      }
+    },
+    "/sheets/push-config": {
+      "post": {
+        "summary": "Enviar configuración desde Google Sheets",
+        "description": "Permite enviar la configuración desde Google Sheets al BFF, que luego la guarda en Redis.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spreadsheetId": { "type": "string" },
+                  "trigger": { "type": "string", "enum": ["manual", "auto"] },
+                  "range": { "type": "string", "description": "Rango de la hoja de cálculo a leer (ej. 60_CONFIG_EXPORT!A:B)" }
+                },
+                "required": ["spreadsheetId", "trigger"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración enviada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "version": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error al procesar la configuración"
+          }
+        }
+      }
+    },
+    "/sheets/refresh-pools": {
+      "post": {
+        "summary": "Solicitar actualización de pools",
+        "description": "Dispara una solicitud para que el Python Collector actualice los pools desde Google Sheets.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spreadsheetId": { "type": "string" }
+                },
+                "required": ["spreadsheetId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualización de pools iniciada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sheets/sync-thresholds": {
+      "post": {
+        "summary": "Sincronizar umbrales",
+        "description": "Dispara una solicitud para que el sistema recargue los parámetros de umbrales desde Google Sheets.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spreadsheetId": { "type": "string" }
+                },
+                "required": ["spreadsheetId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sincronización de umbrales iniciada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exec/clear-queue": {
+      "post": {
+        "summary": "Limpiar cola de ejecución",
+        "description": "Dispara una solicitud para limpiar la cola de ejecución.",
+        "responses": {
+          "200": {
+            "description": "Cola de ejecución limpiada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config": {
+      "get": {
+        "summary": "Obtener configuración actual",
+        "description": "Devuelve la configuración actual del sistema.",
+        "responses": {
+          "200": {
+            "description": "Configuración actual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "source": { "type": "string" },
+                    "config": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar configuración",
+        "description": "Actualiza la configuración del sistema. Requiere autenticación.",
+        "security": [{ "apiKey": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabledChains": { "type": "array", "items": { "type": "string" } },
+                  "maxGasPrice": { "type": "string" },
+                  "minProfitThreshold": { "type": "string" },
+                  "maxSlippage": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "config": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config/reload": {
+      "post": {
+        "summary": "Recargar configuración",
+        "description": "Envía una señal al ts-motor para recargar la configuración. Requiere autenticación.",
+        "security": [{ "apiKey": [] }],
+        "responses": {
+          "200": {
+            "description": "Solicitud de recarga de configuración enviada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible"
+          }
+        }
+      }
+    },
+    "/executions": {
+      "get": {
+        "summary": "Historial de ejecuciones",
+        "description": "Devuelve el historial de ejecuciones de transacciones.",
+        "responses": {
+          "200": {
+            "description": "Historial de ejecuciones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stream": {
+      "get": {
+        "summary": "Stream de eventos (SSE)",
+        "description": "Establece una conexión Server-Sent Events (SSE) para recibir eventos en tiempo real.",
+        "responses": {
+          "200": {
+            "description": "Stream de eventos",
+            "content": {
+              "text/event-stream": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Métricas de Prometheus",
+        "description": "Expone las métricas del servidor en formato Prometheus.",
+        "responses": {
+          "200": {
+            "description": "Métricas de Prometheus",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "summary": "Versión del servicio",
+        "description": "Devuelve la versión del servicio API y el SHA de la compilación.",
+        "responses": {
+          "200": {
+            "description": "Información de la versión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "service": { "type": "string" },
+                    "version": { "type": "string" },
+                    "buildSha": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header"
+      }
+    }
+  }
+}
+

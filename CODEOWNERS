@@ -1,0 +1,27 @@
+# CODEOWNERS
+
+# Google Sheets
+/docs/GOOGLE_SHEETS_FULL_SPEC.md @hefarica
+/apps-script/Code.gs @hefarica
+
+# BFF (Backend For Frontend)
+/services/api-server/ @hefarica
+
+# Rust Engine
+/services/optimizer-rust/ @hefarica
+
+# TypeScript Services (Executor, Pyth Signal Watcher, Sheets Sync, Optimizer TS)
+/services/executor-ts/ @hefarica
+/services/pyth-signal-watcher/ @hefarica
+/services/sheets-sync/ @hefarica
+/services/optimizer-ts/ @hefarica
+
+# Python Scripts
+/scripts/ @hefarica
+
+# Infrastructure (Placeholder for future IaC files)
+/infra/ @hefarica
+
+# Frontend
+/alpha-flux-terminal/ @hefarica
+

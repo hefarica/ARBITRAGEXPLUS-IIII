@@ -5,6 +5,7 @@ export const env = {
   DATABASE_URL: process.env.DATABASE_URL || "",
   TS_MOTOR_WS_URL: process.env.TS_MOTOR_WS_URL || "ws://127.0.0.1:7071",
   API_JWT_SECRET: process.env.API_JWT_SECRET || "change_me",
+  API_KEY: process.env.API_KEY || "super_secret_api_key", // Change this in production!
   CORS_ORIGIN: process.env.CORS_ORIGIN || "*",
 
   // Sheets (opcionales si BFF empuja)

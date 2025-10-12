@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { listRoutes, latestEvals } from "../db/queries.js";
 import fastJson from "fast-json-stringify";
+import { getRedis } from "../redis.js";
 
 // Fast JSON serializers para mejor rendimiento
 const routesSerializer = fastJson({
@@ -75,6 +76,12 @@ export async function routeCatalog(app: FastifyInstance) {
     
     const response = { items };
     rep.type("application/json").send(topRoutesSerializer(response));
+  });
+
+  app.get("/routes/live", async () => {
+    const redis = await getRedis();
+    const routes = await redis.get("arbitrage:routes:final");
+    return routes ? JSON.parse(routes) : [];
   });
 }
 

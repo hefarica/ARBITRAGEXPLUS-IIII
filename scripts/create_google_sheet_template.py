@@ -1,13 +1,14 @@
 import os
 import sys
 import json
+import argparse
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 # --- Configuración --- #
 SPREADSHEET_TITLE = "ARBITRAGEXPLUS-BRAIN"
-SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "keys/gsheets-sa.json")
+SERVICE_ACCOUNT_FILE = os.path.join(os.path.dirname(__file__), "..", "keys", "gsheets-sa.json")
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
 # --- Hojas de Cálculo --- #
@@ -73,13 +74,25 @@ class GoogleSheetsManager:
             print(f"[ERROR] Error de autenticación: {e}")
             sys.exit(1)
 
-    def create_spreadsheet(self, title: str) -> str:
+    def get_or_create_spreadsheet(self, spreadsheet_id: str = None, title: str = SPREADSHEET_TITLE) -> str:
+        if spreadsheet_id:
+            try:
+                self.service.spreadsheets().get(spreadsheetId=spreadsheet_id).execute()
+                print(f"[INFO] Usando hoja de cálculo existente: {spreadsheet_id}")
+                return spreadsheet_id
+            except HttpError as e:
+                if e.resp.status == 404:
+                    print(f"[ERROR] Hoja de cálculo con ID {spreadsheet_id} no encontrada. Creando una nueva.")
+                else:
+                    print(f"[ERROR] Error al acceder a la hoja de cálculo {spreadsheet_id}: {e}")
+                    sys.exit(1)
+        
         spreadsheet = {"properties": {"title": title}}
         try:
             spreadsheet = self.service.spreadsheets().create(
                 body=spreadsheet, fields="spreadsheetId"
             ).execute()
-            print(f"[INFO] Hoja de cálculo creada: {spreadsheet.get("spreadsheetId")}")
+            print(f"[INFO] Hoja de cálculo creada: {spreadsheet.get('spreadsheetId')}")
             return spreadsheet.get("spreadsheetId")
         except HttpError as e:
             print(f"[ERROR] Error al crear la hoja de cálculo: {e}")
@@ -93,6 +106,30 @@ class GoogleSheetsManager:
         except HttpError as e:
             print(f"[ERROR] Error en batchUpdate: {e}")
             # No sys.exit(1) aquí para permitir que otras actualizaciones continúen
+
+    def delete_extra_sheets(self, spreadsheet_id: str, expected_sheet_titles: list):
+        print("[INFO] Verificando y eliminando hojas extra...")
+        try:
+            spreadsheet_metadata = self.service.spreadsheets().get(spreadsheetId=spreadsheet_id).execute()
+            current_sheets = spreadsheet_metadata.get("sheets", [])
+            requests = []
+            for sheet in current_sheets:
+                sheet_title = sheet["properties"]["title"]
+                sheet_id = sheet["properties"]["sheetId"]
+                if sheet_title not in expected_sheet_titles:
+                    if sheet_title == "Sheet1" and len(current_sheets) == 1: # No eliminar la última hoja si es Sheet1
+                        print(f"  ⚠️ No se elimina la última hoja \'{sheet_title}\' para evitar dejar la hoja de cálculo vacía.")
+                        continue
+                    requests.append({"deleteSheet": {"sheetId": sheet_id}})
+                    print(f"  ✅ Hoja \'{sheet_title}\' (ID: {sheet_id}) marcada para eliminación.")
+            
+            if requests:
+                self.batch_update(spreadsheet_id, requests)
+                print("[INFO] Hojas extra eliminadas.")
+            else:
+                print("[INFO] No se encontraron hojas extra para eliminar.")
+        except HttpError as e:
+            print(f"[ERROR] Error al eliminar hojas extra: {e}")
 
     def add_sheets(self, spreadsheet_id: str, sheet_defs: list):
         requests = []
@@ -153,7 +190,7 @@ class GoogleSheetsManager:
         requests.append({
             "setDataValidation": {
                 "range": {"sheetId": sheet_id_20, "startRowIndex": 1, "endRowIndex": 200, "startColumnIndex": 3, "endColumnIndex": 5},
-                "rule": {"condition": {"type": "TEXT_IS_VALID_URL"}, "strict": True, "showCustomUi": True}
+                "rule": {"condition": {"type": "TEXT_CONTAINS", "values": [{"userEnteredValue": "http"}]}, "strict": True, "showCustomUi": True}
             }
         })
         # 27_PARAMS_ARBITRAJE: Numérico en B2:B50
@@ -464,11 +501,41 @@ class GoogleSheetsManager:
                 ]
             }
         ).execute()
+        print("[INFO] Encabezados escritos.")
 
-        print("[INFO] Encabezados escritos en las hojas.")
+    def insert_arb_get_formulas(self, spreadsheet_id: str):
+        print("[INFO] Insertando fórmulas ARB_GET_...")
+        formulas_to_insert = {
+            "01_STATUS_PANEL": {"B2": "=ARB_GET_STATUS(\"BFF\")"}, # Ejemplo, se puede expandir
+            "03_OPPORTUNITIES": {"A2": "=ARB_GET_ROUTES()"},
+            "04_ALERTS_BOARD": {"A2": "=ARB_GET_ALERTS()"},
+            "07_RPC_LATENCY": {"A2": "=ARB_GET_RPC_LATENCY()"},
+            "09_PYTH_VERIFICATIONS": {"A2": "=ARB_GET_PYTH(\"ETH/USD\")"},
+            "60_CONFIG_EXPORT": {"A2": "=ARB_GET_CONFIG_JSON()"}, # Asumiendo que existe esta función
+        }
+
+        for sheet_name, cell_formulas in formulas_to_insert.items():
+            for cell, formula in cell_formulas.items():
+                try:
+                    self.service.spreadsheets().values().update(
+                        spreadsheetId=spreadsheet_id,
+                        range=f"{sheet_name}!{cell}",
+                        valueInputOption="USER_ENTERED", # Importante para que Google Sheets interprete la fórmula
+                        body={
+                            "values": [[formula]]
+                        }
+                    ).execute()
+                    print(f"  ✅ Fórmula \'{formula}\' insertada en {sheet_name}!{cell}")
+                except HttpError as e:
+                    print(f"  ❌ Error al insertar fórmula \'{formula}\' en {sheet_name}!{cell}: {e}")
+        print("[INFO] Inserción de fórmulas ARB_GET_... completada.")
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Crea o actualiza una plantilla de Google Sheets para ARBITRAGEXPLUS.")
+    parser.add_argument("--spreadsheet_id", type=str, help="ID de una hoja de cálculo existente para actualizar.", default=None)
+    args = parser.parse_args()
+
     print("""
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
@@ -484,7 +551,8 @@ def main():
         sys.exit(1)
 
     manager = GoogleSheetsManager()
-    spreadsheet_id = manager.create_spreadsheet(SPREADSHEET_TITLE)
+    spreadsheet_id = manager.get_or_create_spreadsheet(args.spreadsheet_id, SPREADSHEET_TITLE)
+
 
     # Eliminar la hoja por defecto "Sheet1" si existe
     try:
@@ -496,8 +564,16 @@ def main():
     except ValueError:
         pass # "Sheet1" no existe, no hacer nada
 
+    # Insertar fórmulas ARB_GET_...
+    manager.insert_arb_get_formulas(spreadsheet_id)
+
+    # Eliminar hojas extra
+    expected_sheet_titles = [s["title"] for s in SHEET_DEFINITIONS]
+    manager.delete_extra_sheets(spreadsheet_id, expected_sheet_titles)
+
     manager.add_sheets(spreadsheet_id, SHEET_DEFINITIONS)
     manager.write_headers(spreadsheet_id)
+
     manager.apply_named_ranges(spreadsheet_id, NAMED_RANGES)
     manager.apply_validations(spreadsheet_id)
     manager.apply_conditional_formatting(spreadsheet_id)

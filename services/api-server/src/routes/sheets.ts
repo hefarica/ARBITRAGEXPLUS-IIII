@@ -2,6 +2,8 @@ import { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { bus } from "../event-bus.js";
 import { env } from "../env.js";
+import { getRedis } from "../redis.js";
+import { getSheetsClient } from "../sheets/sheets-client.js";
 
 /**
  * Endpoints para la integración con Google Sheets (cerebro del sistema)
@@ -10,7 +12,8 @@ import { env } from "../env.js";
 // Esquemas de validación
 const PushConfigSchema = z.object({
   spreadsheetId: z.string(),
-  trigger: z.enum(['manual', 'auto'])
+  trigger: z.enum(["manual", "auto"]),
+  range: z.string().optional() // Añadir rango para 60_CONFIG_EXPORT
 });
 
 const RefreshPoolsSchema = z.object({
@@ -21,12 +24,10 @@ const SyncThresholdsSchema = z.object({
   spreadsheetId: z.string()
 });
 
-import { getRedis } from "../redis.js";
-
 export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
   
   // POST /sheets/push-config
-  fastify.post('/sheets/push-config', {
+  fastify.post("/sheets/push-config", {
     schema: {
       body: PushConfigSchema,
       response: {
@@ -38,25 +39,52 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
   }, async (request, reply) => {
-    const { spreadsheetId, trigger } = request.body as z.infer<typeof PushConfigSchema>;
+    const { spreadsheetId, trigger, range } = request.body as z.infer<typeof PushConfigSchema>;
     
-    fastify.log.info({ spreadsheetId, trigger }, 'Push config requested');
+    fastify.log.info({ spreadsheetId, trigger, range }, "Push config requested");
     
-    // Emitir evento al bus para que otros servicios lo procesen
-    bus.emit('sheets:push-config', { spreadsheetId, trigger, timestamp: Date.now() });
-    
-    // Aquí iría la lógica para leer la configuración de Sheets y escribirla en Redis
-    // Por ahora, simulamos una respuesta exitosa
-    
-    return {
-      success: true,
-      message: 'Configuración enviada a Redis',
-      version: `v${Date.now()}`
-    };
+    try {
+      const sheets = await getSheetsClient();
+      const configRange = range || "60_CONFIG_EXPORT!A:B"; // Rango por defecto
+      const response = await sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: configRange,
+      });
+
+      const values = response.data.values;
+      if (!values || values.length === 0) {
+        throw new Error("No data found in the specified range.");
+      }
+
+      const config = values.reduce((acc: { [key: string]: string }, row: string[]) => {
+        if (row.length >= 2) {
+          acc[row[0]] = row[1];
+        }
+        return acc;
+      }, {});
+
+      const redis = await getRedis();
+      await redis.set("arbitrage:config", JSON.stringify(config));
+      await redis.set("arbitrage:config:checksum", "TODO_GENERATE_CHECKSUM"); // Placeholder para checksum
+
+      bus.emit("sheets:push-config", { spreadsheetId, trigger, timestamp: Date.now(), config });
+      
+      return {
+        success: true,
+        message: "Configuración leída de Sheets y enviada a Redis",
+        version: `v${Date.now()}`
+      };
+    } catch (error: any) {
+      fastify.log.error({ error: error.message, stack: error.stack }, "Error pushing config from Sheets");
+      reply.status(500).send({
+        success: false,
+        message: `Error al procesar la configuración: ${error.message}`
+      });
+    }
   });
 
   // POST /sheets/refresh-pools
-  fastify.post('/sheets/refresh-pools', {
+  fastify.post("/sheets/refresh-pools", {
     schema: {
       body: RefreshPoolsSchema,
       response: {
@@ -69,19 +97,19 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
   }, async (request, reply) => {
     const { spreadsheetId } = request.body as z.infer<typeof RefreshPoolsSchema>;
     
-    fastify.log.info({ spreadsheetId }, 'Refresh pools requested');
+    fastify.log.info({ spreadsheetId }, "Refresh pools requested");
     
     // Emitir evento al bus para que el Python Collector repueble las hojas
-    bus.emit('sheets:refresh-pools', { spreadsheetId, timestamp: Date.now() });
+    bus.emit("sheets:refresh-pools", { spreadsheetId, timestamp: Date.now() });
     
     return {
       success: true,
-      message: 'Actualización de pools iniciada'
+      message: "Actualización de pools iniciada"
     };
   });
 
   // POST /sheets/sync-thresholds
-  fastify.post('/sheets/sync-thresholds', {
+  fastify.post("/sheets/sync-thresholds", {
     schema: {
       body: SyncThresholdsSchema,
       response: {
@@ -94,141 +122,34 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
   }, async (request, reply) => {
     const { spreadsheetId } = request.body as z.infer<typeof SyncThresholdsSchema>;
     
-    fastify.log.info({ spreadsheetId }, 'Sync thresholds requested');
+    fastify.log.info({ spreadsheetId }, "Sync thresholds requested");
     
     // Emitir evento al bus
-    bus.emit('sheets:sync-thresholds', { spreadsheetId, timestamp: Date.now() });
+    bus.emit("sheets:sync-thresholds", { spreadsheetId, timestamp: Date.now() });
     
     return {
       success: true,
-      message: 'Sincronización de thresholds iniciada'
+      message: "Sincronización de thresholds iniciada"
     };
   });
 
-  // GET /status - Estado de servicios
-  fastify.get('/status', {
-    schema: {
-      response: {
-        200: z.object({
-          services: z.array(z.object({
-            name: z.string(),
-            state: z.string(),
-            lastHeartbeat: z.string(),
-            latencyMs: z.number()
-          }))
-        })
-      }
-    }
-  }, async (request, reply) => {
-    const redis = await getRedis();
-    
-    // Actualizar heartbeat del BFF
-    await redis.setHeartbeat('BFF');
-    
-    // Obtener estado de todos los servicios
-    const services = await redis.getAllServicesStatus();
-    
-    return { services };
-  });
+  // GET /status - Estado de servicios (Este endpoint ya está en routes/status.ts, se elimina de aquí)
+  // fastify.get("/status", { ... });
 
-  // GET /routes/live - Rutas armadas
-  fastify.get('/routes/live', {
-    schema: {
-      response: {
-        200: z.object({
-          routes: z.array(z.object({
-            route_id: z.string(),
-            path: z.string(),
-            hops: z.number(),
-            chains: z.array(z.string()),
-            dexes: z.array(z.string()),
-            gap_pct: z.number(),
-            roi_neto_pct: z.number(),
-            sharpe: z.number(),
-            dgdl: z.number(),
-            fill_prob_pct: z.number(),
-            priority: z.number(),
-            estado: z.string()
-          }))
-        })
-      }
-    }
-  }, async (request, reply) => {
-    const redis = await getRedis();
-    const routes = await redis.getRoutes();
-    return { routes };
-  });
+  // GET /routes/live - Rutas armadas (Este endpoint ya está en routes/routes.ts, se elimina de aquí)
+  // fastify.get("/routes/live", { ... });
 
-  // GET /rpc/latency - Latencias RPC
-  fastify.get('/rpc/latency', {
-    schema: {
-      response: {
-        200: z.object({
-          items: z.array(z.object({
-            chainId: z.number(),
-            name: z.string(),
-            provider: z.string(),
-            region: z.string(),
-            latencyMs: z.number(),
-            status: z.string()
-          }))
-        })
-      }
-    }
-  }, async (request, reply) => {
-    return rpcLatencyData;
-  });
+  // GET /rpc/latency - Latencias RPC (Este endpoint ya está en routes/rpc.ts, se elimina de aquí)
+  // fastify.get("/rpc/latency", { ... });
 
-  // GET /alerts - Alertas
-  fastify.get('/alerts', {
-    schema: {
-      response: {
-        200: z.object({
-          alerts: z.array(z.object({
-            ts: z.string(),
-            severity: z.string(),
-            source: z.string(),
-            message: z.string(),
-            action: z.string().optional()
-          }))
-        })
-      }
-    }
-  }, async (request, reply) => {
-    return alertsData;
-  });
+  // GET /alerts - Alertas (Este endpoint ya está en routes/alerts.ts, se elimina de aquí)
+  // fastify.get("/alerts", { ... });
 
-  // GET /feeds/pyth - Lectura Pyth
-  fastify.get('/feeds/pyth', {
-    schema: {
-      querystring: z.object({
-        symbol: z.string()
-      }),
-      response: {
-        200: z.object({
-          symbol: z.string(),
-          price: z.number(),
-          conf: z.number(),
-          stalenessSec: z.number(),
-          ok: z.boolean()
-        })
-      }
-    }
-  }, async (request, reply) => {
-    const { symbol } = request.query as { symbol: string };
-    
-    // Simulación de datos de Pyth
-    return {
-      symbol,
-      price: 3120.5,
-      conf: 0.8,
-      stalenessSec: 2,
-      ok: true
-    };
-  });
+  // GET /feeds/pyth - Lectura Pyth (Este endpoint ya está en routes/pyth.ts, se elimina de aquí)
+  // fastify.get("/feeds/pyth", { ... });
 
   // POST /exec/clear-queue - Limpiar cola de ejecución
-  fastify.post('/exec/clear-queue', {
+  fastify.post("/exec/clear-queue", {
     schema: {
       response: {
         200: z.object({
@@ -238,19 +159,19 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
   }, async (request, reply) => {
-    fastify.log.info('Clear queue requested');
+    fastify.log.info("Clear queue requested");
     
     // Emitir evento al bus
-    bus.emit('exec:clear-queue', { timestamp: Date.now() });
+    bus.emit("exec:clear-queue", { timestamp: Date.now() });
     
     return {
       success: true,
-      message: 'Cola de ejecución limpiada'
+      message: "Cola de ejecución limpiada"
     };
   });
 
-  // GET /logs - Logs de ejecución
-  fastify.get('/logs', {
+  // GET /logs - Logs de ejecución (Este endpoint no está en el checklist del BFF, se mantiene como placeholder si es necesario)
+  fastify.get("/logs", {
     schema: {
       response: {
         200: z.object({
@@ -265,7 +186,8 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
   }, async (request, reply) => {
-    return logsData;
+    // return logsData; // Necesitaría una fuente de datos para esto
+    return { logs: [] };
   });
 };
 

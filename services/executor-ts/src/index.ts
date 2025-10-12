@@ -1,13 +1,46 @@
-import 'dotenv/config';
-import { ethers } from 'ethers';
+import { ethers, Wallet, BigNumber, Contract } from 'ethers';
+import { config } from 'dotenv';
+import { Guardrails, GuardrailConfig, ExecutionContext } from './guardrails';
+import { PythOracle, PythConfig } from './pyth';
+import { SheetsLogger } from './sheetsLogger';
+import { Route, SwapStep, FlashloanStep, ExecutionResult, ExecutionError } from './types';
+import { getAdapter } from './dexAdapters';
 import WebSocket from 'ws';
-import { EXECUTOR_ABI } from './abi.js';
-import { makeProvider } from './providers.js';
 import * as Sentry from "@sentry/node";
-import http from "http"; // Importar módulo http para el servidor de métricas
-import { register, execCommandsReceived, transactionsSent, transactionExecutionErrors, transactionExecutionDuration } from "./metrics.js";
+import http from "http";
+import { register, execCommandsReceived, transactionsSent, transactionExecutionErrors, transactionExecutionDuration } from "./metrics";
 
-// Inicializar Sentry
+config(); // Load environment variables
+
+// --- Configuration from Environment Variables ---
+const PRIVATE_KEY = process.env.PRIVATE_KEY as string;
+const RPC_URL = process.env.RPC_URL as string;
+const EXECUTOR_CONTRACT_ADDRESS = process.env.EXECUTOR_CONTRACT_ADDRESS as string;
+const SPREADSHEET_ID = process.env.SPREADSHEET_ID as string;
+const BACKEND_URL = process.env.BACKEND_URL as string;
+const API_KEY = process.env.API_KEY as string;
+
+// Guardrail Configuration
+const GUARDRAIL_CONFIG: GuardrailConfig = {
+  slippageTolerance: parseFloat(process.env.GUARDRAIL_SLIPPAGE_TOLENCE || '0.005'), // 0.5%
+  maxGasPriceGwei: parseFloat(process.env.GUARDRAIL_MAX_GAS_PRICE_GWEI || '100'),
+  priceDeviationThreshold: parseFloat(process.env.GUARDRAIL_PRICE_DEVIATION_THRESHOLD || '0.01'), // 1%
+  deadlineSeconds: parseInt(process.env.GUARDRAIL_DEADLINE_SECONDS || '300', 10), // 300 seconds
+};
+
+// Pyth Configuration
+const PYTH_CONFIG: PythConfig = {
+  priceServiceUrl: process.env.PYTH_PRICE_SERVICE_URL || 'https://hermes.pyth.network',
+  evmChainId: parseInt(process.env.PYTH_EVM_CHAIN_ID || '1', 10), // Default to Ethereum
+  priceFeedIds: JSON.parse(process.env.PYTH_PRICE_FEED_IDS || '{}'), // Mapeo de símbolo a ID de Pyth
+};
+
+if (!PRIVATE_KEY || !RPC_URL || !EXECUTOR_CONTRACT_ADDRESS || !SPREADSHEET_ID || !BACKEND_URL || !API_KEY) {
+  console.error('Missing one or more environment variables. Please check your .env file.');
+  process.exit(1);
+}
+
+// Initialize Sentry
 if (process.env.SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
@@ -23,36 +56,162 @@ if (process.env.SENTRY_DSN) {
   console.warn("[executor-ts] Sentry DSN not provided. Sentry will not be initialized.");
 }
 
-const metricsPort = Number(process.env.METRICS_PORT || 9092); // Puerto para métricas
+const provider = new ethers.providers.JsonRpcProvider(RPC_URL);
+const wallet = new Wallet(PRIVATE_KEY, provider);
 
-const provider = makeProvider();
-const wallet = new ethers.Wallet(process.env.PRIVATE_KEY!, provider);
-const exec = new ethers.Contract(process.env.EXECUTOR_ADDRESS!, EXECUTOR_ABI, wallet);
+const guardrails = new Guardrails(GUARDRAIL_CONFIG);
+const pythOracle = new PythOracle(PYTH_CONFIG);
+const sheetsLogger = new SheetsLogger(SPREADSHEET_ID, BACKEND_URL, API_KEY);
 
-async function onExecute(executionData: any) {
-  console.log('Received execution command:', executionData);
-  execCommandsReceived.inc(); // Incrementar métrica de comandos recibidos
+// --- Executor Contract ABI (simplified for execution) ---
+const EXECUTOR_ABI = [
+  'function executeFlashloan(address loanToken, uint256 loanAmount, address target, bytes calldata data) external',
+  'function executeSwap(address target, bytes calldata data) external',
+];
+const executorContract = new ethers.Contract(EXECUTOR_CONTRACT_ADDRESS, EXECUTOR_ABI, wallet);
 
-  const updates: string[] = executionData.updates || [];
-  const fee = BigInt(executionData.fee || 0);
-  const adapter = executionData.adapter || 0;
-  const callData = executionData.callData || '0x';
+// --- Helper para obtener los decimales de un token ERC20 ---
+const ERC20_ABI = [
+  'function decimals() view returns (uint8)',
+];
 
-  const transactionStartTime = process.hrtime.bigint();
+const tokenDecimalsCache: { [address: string]: number } = {};
+
+async function getTokenDecimals(tokenAddress: string): Promise<number> {
+  if (tokenDecimalsCache[tokenAddress] !== undefined) {
+    return tokenDecimalsCache[tokenAddress];
+  }
   try {
-    const tx = await exec.execute(updates, fee, adapter, callData, { value: fee });
-    console.log('Transaction sent:', tx.hash);
-    transactionsSent.inc(); // Incrementar métrica de transacciones enviadas
+    const tokenContract = new Contract(tokenAddress, ERC20_ABI, provider);
+    const decimals = await tokenContract.decimals();
+    tokenDecimalsCache[tokenAddress] = decimals;
+    return decimals;
   } catch (error) {
-    console.error('Error executing transaction:', error);
-    Sentry.captureException(error);
-    transactionExecutionErrors.inc(); // Incrementar métrica de errores de ejecución
+    console.error(`Error fetching decimals for token ${tokenAddress}:`, error);
+    // Fallback a 18 decimales si no se pueden obtener
+    return 18;
+  }
+}
+
+// --- Main Execution Logic ---
+export async function executeRoute(route: Route): Promise<ExecutionResult | null> {
+  console.log(`Attempting to execute route: ${route.id} on chain ${route.chain}`);
+
+  let executionResult: ExecutionResult | null = null;
+  let executionError: ExecutionError | null = null;
+  const transactionStartTime = process.hrtime.bigint();
+
+  try {
+    // 1. Fetch current gas price and block timestamp for guardrails
+    const currentGasPrice = await provider.getGasPrice();
+    const block = await provider.getBlock('latest');
+    const blockTimestamp = block.timestamp;
+
+    // 2. Prepare transaction data for each step
+    const callDatas: string[] = [];
+    for (const step of route.steps) {
+      // Fetch Pyth price data if needed for guardrails
+      let pythPriceData = undefined;
+      if (step.tokenIn && step.tokenOut) {
+        try {
+          // Determinar el símbolo del activo para Pyth. Esto debe ser configurable.
+          // Por ejemplo, si tokenIn es WETH y tokenOut es USDC, el símbolo podría ser 'ETH/USD'.
+          // Se necesita un mapeo de pares de tokens a símbolos de Pyth.
+          const assetSymbol = `${step.tokenIn}-${step.tokenOut}`; // Placeholder, debe ser un mapeo real
+          if (PYTH_CONFIG.priceFeedIds[assetSymbol]) {
+            pythPriceData = await pythOracle.getPrice(assetSymbol);
+          } else {
+            console.warn(`No Pyth price feed ID configured for asset pair: ${assetSymbol}`);
+          }
+        } catch (pythErr) {
+          console.warn(`Could not fetch Pyth price for ${step.tokenIn}/${step.tokenOut}:`, pythErr);
+        }
+      }
+
+      const context: ExecutionContext = {
+        route,
+        swapStep: step,
+        currentGasPrice,
+        pythPriceData,
+        blockTimestamp,
+        getTokenDecimals, // Pasar la función para obtener decimales
+      };
+
+      // Apply Guardrails before encoding swap data
+      await guardrails.check(context);
+
+      const adapter = getAdapter(step.dex);
+      if (!adapter) {
+        throw new Error(`Unsupported DEX adapter: ${step.dex}`);
+      }
+      callDatas.push(adapter.getCallData(step, route));
+    }
+
+    // 3. Construct the final transaction
+    let tx;
+    if (route.flashloan) {
+      const flashloanStep: FlashloanStep = route.flashloan;
+      const adapter = getAdapter(flashloanStep.protocol);
+      if (!adapter || !adapter.supportsFlashloan) {
+        throw new Error(`Unsupported flashloan protocol or adapter does not support flashloans: ${flashloanStep.protocol}`);
+      }
+      const encodedFlashloanData = adapter.getCallData(flashloanStep, route); 
+
+      tx = await executorContract.executeFlashloan(
+        flashloanStep.token,
+        flashloanStep.amount,
+        EXECUTOR_CONTRACT_ADDRESS, 
+        encodedFlashloanData 
+      );
+      console.warn('Flashloan execution is a placeholder. The `data` parameter needs to contain the encoded swaps for the Executor contract to process.');
+    } else {
+      const aggregatedCallData = ethers.utils.defaultAbiCoder.encode(['bytes[]'], [callDatas]);
+      tx = await executorContract.executeSwap(
+        EXECUTOR_CONTRACT_ADDRESS, 
+        aggregatedCallData
+      );
+    }
+
+    console.log(`Transaction sent: ${tx.hash}`);
+    const receipt = await tx.wait();
+    console.log(`Transaction confirmed in block ${receipt.blockNumber}`);
+
+    // 4. Calculate profit and gas used
+    const profit = route.expectedProfit; // Simplified: assuming expected profit is actual profit
+    const gasUsed = BigNumber.from(receipt.gasUsed);
+
+    executionResult = {
+      transactionHash: receipt.transactionHash,
+      profit,
+      gasUsed,
+      details: receipt,
+    };
+
+    await sheetsLogger.logExecution(route, executionResult);
+    transactionsSent.inc();
+    return executionResult;
+
+  } catch (error: any) {
+    console.error(`Error executing route ${route.id}:`, error);
+    executionError = {
+      type: error.name || 'UnknownError',
+      message: error.message || 'An unknown error occurred during execution.',
+      details: error.stack || error.toString(),
+    };
+    await sheetsLogger.logError(route, executionError);
+    transactionExecutionErrors.inc();
+    return null;
   } finally {
-    const duration = Number(process.hrtime.bigint() - transactionStartTime) / 1_000_000_000; // segundos
+    const duration = Number(process.hrtime.bigint() - transactionStartTime) / 1_000_000_000;
     transactionExecutionDuration.observe(duration);
   }
 }
 
+// ============================================================================
+// WEBSOCKET Y SERVIDOR DE MÉTRICAS
+// ============================================================================
+
+const metricsPort = Number(process.env.METRICS_PORT || 9092);
 const tsMotorWsUrl = process.env.TS_MOTOR_WS_URL || 'ws://localhost:7071';
 const ws = new WebSocket(tsMotorWsUrl);
 
@@ -60,21 +219,34 @@ ws.on('open', () => {
   console.log(`Connected to ts-motor at ${tsMotorWsUrl}`);
 });
 
-ws.on('message', (raw) => {
+ws.on('message', async (raw) => {
   try {
     const m = JSON.parse(String(raw));
     if (m.type === 'execute') {
-      onExecute(m.data);
+      execCommandsReceived.inc();
+      // Asumiendo que m.data es un objeto Route
+      const route: Route = m.data;
+      await executeRoute(route);
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error parsing message from ts-motor:', error);
     Sentry.captureException(error);
+    sheetsLogger.logError({ id: 'N/A', chain: 'N/A', executorAddress: 'N/A', steps: [], expectedProfit: BigNumber.from(0), profitToken: 'N/A', gasEstimate: BigNumber.from(0) }, {
+      type: error.name || 'UnknownError',
+      message: error.message || 'Unknown message parsing error',
+      details: error.stack || error.toString(),
+    });
   }
 });
 
 ws.on('error', (error) => {
   console.error('ts-motor WebSocket error:', error);
   Sentry.captureException(error);
+  sheetsLogger.logError({ id: 'N/A', chain: 'N/A', executorAddress: 'N/A', steps: [], expectedProfit: BigNumber.from(0), profitToken: 'N/A', gasEstimate: BigNumber.from(0) }, {
+    type: error.name || 'UnknownError',
+    message: error.message || 'Unknown WebSocket error',
+    details: error.stack || error.toString(),
+  });
 });
 
 ws.on('close', () => {

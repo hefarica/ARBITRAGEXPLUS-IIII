@@ -101,6 +101,10 @@ export async function buildServer() {
   await app.register(execRoutes);
   await app.register(sseRoutes);
   await app.register(sheetsRoutes);
+  await app.register(rpcRoutes);
+  await app.register(alertsRoutes);
+  await app.register(pythRoutes);
+  await app.register(versionRoutes);
 
   // Root endpoint
   app.get("/", async () => ({
@@ -109,15 +113,39 @@ export async function buildServer() {
     status: "running",
     endpoints: {
       health: "/health",
+      status: "/status",
       routes: "/routes",
+      liveRoutes: "/routes/live",
       evaluations: "/routes/:routeId/evals",
       executions: "/executions",
+      rpcLatency: "/rpc/latency",
+      alerts: "/alerts",
+      pythFeeds: "/feeds/pyth/:symbol",
       config: "/config",
       stream: "/stream (SSE)",
-      metrics: "/metrics (Prometheus)"
+      metrics: "/metrics (Prometheus)",
+      version: "/version"
     }
   }));
 
   return app;
 }
 
+
+
+import { statusRoutes } from "./routes/status.js";
+
+
+  await app.register(statusRoutes);
+
+
+import { rpcRoutes } from "./routes/rpc.js";
+
+
+import { alertsRoutes } from "./routes/alerts.js";
+
+
+import { pythRoutes } from "./routes/pyth.js";
+
+
+import { versionRoutes } from "./routes/version.js";
