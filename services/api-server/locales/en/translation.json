@@ -1,0 +1,21 @@
+{
+  "hello": "Hello!",
+  "unauthorized": "Unauthorized: Invalid or missing API Key",
+  "config_updated": "Configuration updated successfully",
+  "failed_to_load_config": "Failed to load config from Sheets",
+  "route_armed": "Route {{routeId}} armed successfully",
+  "route_disarmed": "Route {{routeId}} disarmed successfully",
+  "route_not_found": "Route not found",
+  "failed_to_arm_route": "Failed to arm route",
+  "failed_to_disarm_route": "Failed to disarm route",
+  "missing_route_id_action": "Missing routeId or action",
+  "failed_to_load_routes": "Failed to load routes from DB",
+  "failed_to_load_pools": "Failed to load pools from DB",
+  "failed_to_load_dexes": "Failed to load DEXes from DB",
+  "failed_to_load_alerts": "Failed to load alerts from DB",
+  "config_pushed_success": "Config pushed successfully and written to sheet",
+  "failed_to_write_pushed_config": "Failed to write pushed config to Sheets",
+  "service_unavailable_motor": "Service unavailable: Cannot communicate with ts-motor",
+  "config_reload_sent": "Config reload request sent to ts-motor",
+  "configuration_updated": "Configuration updated"
+}

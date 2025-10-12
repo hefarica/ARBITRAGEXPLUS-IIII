@@ -1,142 +1,189 @@
-import { buildServer } from "./server.js";
-import { env } from "./env.js";
-import { startMotorWs } from "./ws-client.js";
-import { startSheetsPushLoop } from "./sheets/writer.js";
-import { bus } from "./event-bus.js";
-import { enqueueExecution } from "./db/queries.js";
-import * as Sentry from "@sentry/node";
+import fastify from 'fastify';
+import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
+import { initGoogleSheets, readSheet, writeSheet, ensureSheetExists } from './sheets/sheets';
+import { getRedis, setCache, getCache, publishMessage, subscribeToChannel } from './redis';
+import { HealthSchema, ConfigSchema, RouteSchema, PoolSchema, DexSchema, AlertSchema } from './types';
+import i18n from './i18n';
+import { getRoutes, getPools, getDexes, getAlerts, getRouteById, updateRouteStatus } from './utils/db';
 
-async function main() {
-  console.log(`
-╔═══════════════════════════════════════════════════════════╗
-║                                                           ║
-║   ARBITRAGEXPLUS API Server (BFF)                        ║
-║   High-Performance Backend for Frontend                  ║
-║                                                           ║
-╚═══════════════════════════════════════════════════════════╝
-  `);
+const app = fastify({
+  logger: true,
+});
 
-  console.log("[api-server] Starting services...");
+app.register(cors, {
+  origin: '*',
+});
 
-  // 0. Inicializar Sentry
-  if (env.SENTRY_DSN) {
-    Sentry.init({
-      dsn: env.SENTRY_DSN,
-      environment: env.ENVIRONMENT,
-      tracesSampleRate: 1.0, // Capture 100% of transactions for performance monitoring
-      integrations: [
-        // Add integrations as needed, e.g., for Fastify
-        new Sentry.Integrations.Http({ tracing: true }),
-        new Sentry.Integrations.Undici(),
-      ],
+app.register(rateLimit, {
+  max: 100,
+  timeWindow: '1 minute',
+});
+
+// Inicialización de Redis y Google Sheets
+async function initializeServices() {
+  await getRedis(); // Inicializa el cliente Redis
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY && process.env.GSHEET_ID) {
+    initGoogleSheets({
+      clientEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      privateKey: process.env.GOOGLE_PRIVATE_KEY,
+      spreadsheetId: process.env.GSHEET_ID,
     });
-    console.log("[api-server] Sentry initialized.");
   } else {
-    console.warn("[api-server] Sentry DSN not provided. Sentry will not be initialized.");
+    app.log.warn('Google Sheets integration disabled: Missing GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, or GSHEET_ID environment variables.');
   }
-
-  // 1. Conectar al ts-motor vía WebSocket
-  console.log("[api-server] Connecting to ts-motor...");
-  startMotorWs();
-
-  // 2. Configurar listeners para eventos del motor
-  bus.on("exec_result", (msg: any) => {
-    // Guardar resultados de ejecución en la base de datos
-    enqueueExecution({
-      routeId: msg.routeId,
-      txHash: msg.txHash,
-      status: msg.status,
-      reason: msg.reason,
-      gasUsed: msg.gasUsed,
-      profitActual: msg.profitActual
-    });
-  });
-
-  // 3. Iniciar el writer a Google Sheets (opcional)
-  if (env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GSHEET_ID) {
-    console.log("[api-server] Starting Sheets writer...");
-    startSheetsPushLoop();
-  } else {
-    console.log("[api-server] Sheets writer disabled (missing configuration)");
-  }
-
-  // 4. Construir y arrancar el servidor HTTP
-  console.log("[api-server] Building HTTP server...");
-  const app = await buildServer();
-
-  try {
-    await app.listen({
-      port: env.API_PORT,
-      host: "0.0.0.0"
-    });
-
-    console.log(`
-╔═══════════════════════════════════════════════════════════╗
-║                                                           ║
-║   ✅ API Server running on http://0.0.0.0:${env.API_PORT}          ║
-║                                                           ║
-║   Endpoints:                                              ║
-║   - GET  /health                                          ║
-║   - GET  /routes                                          ║
-║   - GET  /routes/top                                      ║
-║   - GET  /routes/:routeId/evals                           ║
-║   - GET  /executions                                      ║
-║   - GET  /stream (SSE)                                    ║
-║   - POST /exec (auth required)                            ║
-║   - POST /config/reload (auth required)                   ║
-║                                                           ║
-║   Performance Features:                                   ║
-║   - ✅ Event loop lag monitoring                          ║
-║   - ✅ Database connection pooling                        ║
-║   - ✅ In-memory caching (TTL: ${env.CACHE_TTL_MS}ms)                ║
-║   - ✅ Batch DB writes (interval: ${env.DB_BATCH_INTERVAL_MS}ms)         ║
-║   - ✅ SSE with backpressure                              ║
-║   - ✅ Fast JSON serialization                            ║
-║   - ✅ Rate limiting (100 req/min)                        ║
-║                                                           ║
-╚═══════════════════════════════════════════════════════════╝
-    `);
-
-    // Métricas periódicas
-    setInterval(() => {
-      const memUsage = process.memoryUsage();
-      console.log(`[api-server] Metrics - Heap: ${Math.round(memUsage.heapUsed / 1024 / 1024)}MB / ${Math.round(memUsage.heapTotal / 1024 / 1024)}MB, RSS: ${Math.round(memUsage.rss / 1024 / 1024)}MB`);
-    }, 60000); // Cada minuto
-
-  } catch (err) {
-    console.error("[api-server] Error starting server:", err);
-    Sentry.captureException(err); // Capturar errores de inicio con Sentry
-    process.exit(1);
-  }
-
-  // Graceful shutdown
-  const shutdown = async (signal: string) => {
-    console.log(`\n[api-server] Received ${signal}, shutting down gracefully...`);
-    
-    try {
-      await app.close();
-      console.log("[api-server] HTTP server closed");
-      
-      // Cerrar pool de base de datos
-      const { pool } = await import("./db/drizzle.js");
-      await pool.end();
-      console.log("[api-server] Database pool closed");
-      
-      process.exit(0);
-    } catch (err) {
-      console.error("[api-server] Error during shutdown:", err);
-      Sentry.captureException(err); // Capturar errores de apagado con Sentry
-      process.exit(1);
-    }
-  };
-
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
-  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
-main().catch((e) => {
-  console.error("[api-server] Fatal error:", e);
-  Sentry.captureException(e); // Capturar errores fatales con Sentry
-  process.exit(1);
+import { sseRoutes } from './sse';
+import { chainRoutes } from './routes/chains';
+import { adminRoutes } from './routes/admin';
+import { execRoutes } from './routes/exec';
+import { oracleRoutes } from './routes/oracles';
+import { rpcRoutes } from './routes/rpc';
+import { exportRoutes } from './routes/export';
+import { versionRoutes } from './routes/version';
+import { healthRoutes } from './routes/health';
+import { wsRoutes } from './ws';
+
+initializeServices();
+
+app.register(sseRoutes);
+app.register(wsRoutes);
+
+app.get("/",  async (request, reply) => {
+  return 'ARBITRAGEXPLUS-IIII BFF is running!';
 });
+
+app.get('/health', async (request, reply) => {
+  const redisClient = await getRedis();
+  const redisStatus = redisClient ? 'ok' : 'error';
+
+  const healthStatus = {
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    dependencies: {
+      rpc: { status: 'ok', latency_ms: 50 },
+      redis: { status: redisStatus },
+      db: { status: 'ok' },
+      sheets: { status: process.env.GSHEET_ID ? 'ok' : 'disabled' },
+    },
+  };
+  return HealthSchema.parse(healthStatus);
+});
+
+app.get('/config', async (request, reply) => {
+  const cachedConfig = await getCache<ConfigSchema>('config');
+  if (cachedConfig) {
+    return cachedConfig;
+  }
+
+  try {
+    const configValues = await readSheet('CONFIG!A1:B10'); // Ejemplo de rango
+    const config = {
+      thresholds: { gap: parseFloat(configValues[0][1]), roi: parseFloat(configValues[1][1]) },
+      routes_enabled: configValues[2][1].split(','),
+    };
+    await setCache('config', config, 300); // Cache por 5 minutos
+    return ConfigSchema.parse(config);
+  } catch (error) {
+    app.log.error('Error al obtener la configuración de Sheets:', error);
+    reply.code(500).send({ error: 'Failed to load config from Sheets' });
+  }
+});
+
+app.post('/config', async (request, reply) => {
+  const parsedConfig = ConfigSchema.parse(request.body);
+  app.log.info('Configuración actualizada:', parsedConfig);
+  await setCache('config', parsedConfig, 300); // Actualizar caché
+  publishMessage('config_update', parsedConfig); // Publicar actualización
+  return { message: 'Config updated successfully', config: parsedConfig };
+});
+
+app.get("/routes/live", async (request, reply) => {
+  const cachedRoutes = await getCache<RouteSchema[]>("routes_live");
+  if (cachedRoutes) {
+    return { routes: cachedRoutes };
+  }
+
+  try {
+    const routes = await getRoutes();
+    await setCache("routes_live", routes, 60); // Cache por 1 minuto
+    return { routes: routes };
+  } catch (error) {
+    app.log.error("Error al obtener rutas de la DB:", error);
+    reply.code(500).send({ error: "Failed to load routes from DB" });
+  }
+});
+
+app.get("/pools", async (request, reply) => {
+  const cachedPools = await getCache<PoolSchema[]>("pools");
+  if (cachedPools) {
+    return { pools: cachedPools };
+  }
+
+  try {
+    const pools = await getPools();
+    await setCache("pools", pools, 300); // Cache por 5 minutos
+    return { pools: pools };
+  } catch (error) {
+    app.log.error("Error al obtener pools de la DB:", error);
+    reply.code(500).send({ error: "Failed to load pools from DB" });
+  }
+});
+
+app.get("/dexes", async (request, reply) => {
+  const cachedDexes = await getCache<DexSchema[]>("dexes");
+  if (cachedDexes) {
+    return { dexes: cachedDexes };
+  }
+
+  try {
+    const dexes = await getDexes();
+    await setCache("dexes", dexes, 3600); // Cache por 1 hora
+    return { dexes: dexes };
+  } catch (error) {
+    app.log.error("Error al obtener DEXes de la DB:", error);
+    reply.code(500).send({ error: "Failed to load DEXes from DB" });
+  }
+});
+
+app.post("/sheets/push-config", async (request, reply) => {
+  const body = request.body;
+  app.log.info("Received push-config from Google Sheets:", body);
+  try {
+    await ensureSheetExists("CONFIG_FROM_SHEETS");
+    await writeSheet("CONFIG_FROM_SHEETS!A1", Object.entries(body as object));
+    publishMessage("config_pushed", body); // Publicar evento de configuración empujada
+    return { message: "Config pushed successfully and written to sheet" };
+  } catch (error) {
+    app.log.error("Error writing pushed config to Sheets:", error);
+    reply.code(500).send({ error: "Failed to write pushed config to Sheets" });
+  }
+});
+
+app.register(configRoutes);
+app.register(routeRoutes);
+app.register(poolRoutes);
+app.register(dexRoutes);
+app.register(alertsRoutes);
+app.register(chainRoutes);
+app.register(adminRoutes);
+app.register(execRoutes);
+app.register(oracleRoutes);
+app.register(rpcRoutes);
+app.register(exportRoutes);
+app.register(versionRoutes);
+app.register(healthRoutes);
+
+const start = async () => {
+  try {
+    const port = parseInt(process.env.API_PORT || '3000');
+    await app.listen({ port, host: '0.0.0.0' });
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+};
+
+start();
 

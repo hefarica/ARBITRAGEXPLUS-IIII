@@ -1,87 +1,64 @@
 import type { FastifyInstance } from "fastify";
-import { listRoutes, latestEvals } from "../db/queries.js";
-import fastJson from "fast-json-stringify";
-import { getRedis } from "../redis.js";
+import { getCache, setCache } from "../redis";
+import { getRoutes, getRouteById, updateRouteStatus } from "../utils/db";
+import { withAuth } from "../security/auth";
+import { RouteSchema } from "../types";
 
 // Fast JSON serializers para mejor rendimiento
-const routesSerializer = fastJson({
-  title: "Routes",
-  type: "object",
-  properties: {
-    routes: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          id: { type: "integer" },
-          routeId: { type: "string" },
-          baseAsset: { type: "string" },
-          quoteAsset: { type: "string" },
-          chainA: { type: "string" },
-          chainB: { type: "string" },
-          active: { type: "boolean" },
-          createdAt: { type: "string" }
-        }
-      }
-    }
-  }
-});
 
-const topRoutesSerializer = fastJson({
-  title: "TopRoutes",
-  type: "object",
-  properties: {
-    items: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: true
-      }
-    }
-  }
-});
 
-export async function routeCatalog(app: FastifyInstance) {
-  app.get("/routes", {
-    schema: {
-      querystring: {
-        type: "object",
-        properties: {
-          active: { type: "string", enum: ["0", "1"] }
-        }
-      }
+export async function routeRoutes(app: FastifyInstance) {
+  app.get("/routes/live", async (request, reply) => {
+    const cachedRoutes = await getCache<RouteSchema[]>("routes_live");
+    if (cachedRoutes) {
+      return { routes: cachedRoutes };
     }
-  }, async (req: any, rep) => {
-    const active = req.query?.active === "1" ? true : req.query?.active === "0" ? false : undefined;
-    const rows = await listRoutes(active);
-    
-    const response = { routes: rows };
-    rep.type("application/json").send(routesSerializer(response));
+
+    try {
+      const routes = await getRoutes();
+      await setCache("routes_live", routes, 60); // Cache por 1 minuto
+      return { routes: routes };
+    } catch (error) {
+      app.log.error("Error al obtener rutas de la DB:", error);
+      reply.code(500).send({ error: "Failed to load routes from DB" });
+    }
   });
 
-  // Último snapshot por prioridad (para dashboard)
-  app.get("/routes/top", {
-    schema: {
-      querystring: {
-        type: "object",
-        properties: {
-          limit: { type: "integer", minimum: 1, maximum: 100 }
-        }
-      }
+  app.get("/routes/top", async (request, reply) => {
+    const cachedRoutes = await getCache<RouteSchema[]>("routes_top");
+    if (cachedRoutes) {
+      return { routes: cachedRoutes };
     }
-  }, async (req: any, rep) => {
-    const limit = req.query?.limit ? Number(req.query.limit) : 10;
-    const result = await latestEvals(limit);
-    const items = result.rows ?? result;
-    
-    const response = { items };
-    rep.type("application/json").send(topRoutesSerializer(response));
+
+    try {
+      const routes = await getRoutes();
+      // Aquí se aplicaría la lógica de filtrado y ordenamiento para el Top-N
+      await setCache("routes_top", routes, 60); // Cache por 1 minuto
+      return { routes: routes };
+    } catch (error) {
+      app.log.error("Error al obtener rutas top de la DB:", error);
+      reply.code(500).send({ error: "Failed to load top routes from DB" });
+    }
   });
 
-  app.get("/routes/live", async () => {
-    const redis = await getRedis();
-    const routes = await redis.get("arbitrage:routes:final");
-    return routes ? JSON.parse(routes) : [];
+  app.post("/routes/arm", { preHandler: withAuth }, async (request, reply) => {
+    const { routeId, action } = request.body as { routeId: string, action: "arm" | "disarm" };
+    if (!routeId || !action) {
+      return reply.code(400).send({ error: "Missing routeId or action" });
+    }
+
+    try {
+      const updatedRoute = await updateRouteStatus(routeId, action === "arm" ? "armed" : "disarmed");
+      if (!updatedRoute) {
+        return reply.code(404).send({ error: "Route not found" });
+      }
+      // Invalidar caché de rutas en vivo
+      await setCache("routes_live", null, 0);
+      return { message: `Route ${routeId} ${action}ed successfully`, route: updatedRoute[0] };
+    } catch (error) {
+      app.log.error(`Error al ${action}ar ruta ${routeId}:`, error);
+      reply.code(500).send({ error: `Failed to ${action} route` });
+    }
   });
 }
 

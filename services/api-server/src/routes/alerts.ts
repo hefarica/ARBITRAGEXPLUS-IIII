@@ -1,11 +1,23 @@
 import type { FastifyInstance } from "fastify";
-import { getRedis } from "../redis.js";
+import { AlertSchema } from "../types";
+import { getCache, setCache } from "../redis";
+import { getAlerts } from "../utils/db";
 
 export async function alertsRoutes(app: FastifyInstance) {
-  app.get("/alerts", async () => {
-    const redis = await getRedis();
-    const alerts = await redis.lrange("arbitrage:alerts", 0, -1);
-    return alerts.map(alert => JSON.parse(alert));
+  app.get("/alerts", async (request, reply) => {
+    const cachedAlerts = await getCache<AlertSchema[]>("alerts");
+    if (cachedAlerts) {
+      return { alerts: cachedAlerts };
+    }
+
+    try {
+      const alerts = await getAlerts();
+      await setCache("alerts", alerts, 60); // Cache por 1 minuto
+      return { alerts: alerts };
+    } catch (error) {
+      app.log.error("Error al obtener alertas de la DB:", error);
+      reply.code(500).send({ error: "Failed to load alerts from DB" });
+    }
   });
 }
 

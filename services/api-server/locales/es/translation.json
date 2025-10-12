@@ -1,0 +1,21 @@
+{
+  "hello": "¡Hola!",
+  "unauthorized": "No autorizado: clave API inválida o faltante",
+  "config_updated": "Configuración actualizada exitosamente",
+  "failed_to_load_config": "Fallo al cargar la configuración de Sheets",
+  "route_armed": "Ruta {{routeId}} armada exitosamente",
+  "route_disarmed": "Ruta {{routeId}} desarmada exitosamente",
+  "route_not_found": "Ruta no encontrada",
+  "failed_to_arm_route": "Fallo al armar la ruta",
+  "failed_to_disarm_route": "Fallo al desarmar la ruta",
+  "missing_route_id_action": "Falta routeId o action",
+  "failed_to_load_routes": "Fallo al cargar rutas de la DB",
+  "failed_to_load_pools": "Fallo al cargar pools de la DB",
+  "failed_to_load_dexes": "Fallo al cargar DEXes de la DB",
+  "failed_to_load_alerts": "Fallo al cargar alertas de la DB",
+  "config_pushed_success": "Configuración enviada exitosamente y escrita en la hoja",
+  "failed_to_write_pushed_config": "Fallo al escribir la configuración enviada a Sheets",
+  "service_unavailable_motor": "Servicio no disponible: No se puede comunicar con ts-motor",
+  "config_reload_sent": "Solicitud de recarga de configuración enviada a ts-motor",
+  "configuration_updated": "Configuración actualizada"
+}

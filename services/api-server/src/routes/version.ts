@@ -13,11 +13,12 @@ try {
 }
 
 export async function versionRoutes(app: FastifyInstance) {
-  app.get("/version", async () => {
+  app.get("/v1/version", async (request, reply) => {
     return {
-      service: "ARBITRAGEXPLUS API Server",
-      version: packageVersion,
-      buildSha: process.env.RENDER_GIT_COMMIT || "unknown", // Para Render
+      version: "1.0.0",
+      api_version: "v1",
+      compatible_with: ["v1"],
+      status: "stable",
       timestamp: new Date().toISOString(),
     };
   });

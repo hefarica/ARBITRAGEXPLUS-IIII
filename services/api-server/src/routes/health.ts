@@ -1,42 +1,57 @@
 import type { FastifyInstance } from "fastify";
 import { getEventLoopLag } from "../event-bus.js";
-import { pool } from "../db/drizzle.js";
+import { db } from "../db"; // Importar el cliente Drizzle
+import { getRedis } from "../redis"; // Importar el cliente Redis
+import { initGoogleSheets } from "../sheets/sheets"; // Importar la inicialización de Google Sheets
 
 export async function healthRoutes(app: FastifyInstance) {
-  app.get("/health", async () => {
+  app.get("/health", async (request, reply) => {
+    const healthStatus: { [key: string]: string } = {};
+    let overallStatus = "ok";
+
+    // Existing checks
     const eventLoopLag = getEventLoopLag();
-    
-    // Check database connection
-    let dbHealthy = false;
+    healthStatus.eventLoopLag = eventLoopLag.max < 50 ? "ok" : "warning";
+
+    // Check Redis
     try {
-      await pool.query("SELECT 1");
-      dbHealthy = true;
-    } catch (e) {
-      console.error("[api-server] Database health check failed:", e);
+      const redis = await getRedis();
+      await redis.ping();
+      healthStatus.redis = "ok";
+    } catch (error) {
+      app.log.error("Redis health check failed:", error);
+      healthStatus.redis = "error";
+      overallStatus = "error";
     }
 
-    return {
-      ok: true,
-      service: "api-server",
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-      eventLoopLag: {
-        current: eventLoopLag.current,
-        max: eventLoopLag.max,
-        healthy: eventLoopLag.max < 50 // < 50ms es saludable
-      },
-      database: {
-        connected: dbHealthy,
-        poolSize: pool.totalCount,
-        idle: pool.idleCount,
-        waiting: pool.waitingCount
-      },
-      memory: {
-        rss: Math.round(process.memoryUsage().rss / 1024 / 1024),
-        heapUsed: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
-        heapTotal: Math.round(process.memoryUsage().heapTotal / 1024 / 1024)
-      }
-    };
+    // Check Database
+    try {
+      await db.select().from(db.schema.routes).limit(1);
+      healthStatus.database = "ok";
+    } catch (error) {
+      app.log.error("Database health check failed:", error);
+      healthStatus.database = "error";
+      overallStatus = "error";
+    }
+
+    // Check Google Sheets (assuming initGoogleSheets also performs a basic check)
+    try {
+      await initGoogleSheets(); // Re-initialize to ensure connection
+      healthStatus.googleSheets = "ok";
+    } catch (error) {
+      app.log.error("Google Sheets health check failed:", error);
+      healthStatus.googleSheets = "error";
+      overallStatus = "error";
+    }
+
+    // Check RPC (placeholder, actual check would involve pinging RPC endpoints)
+    healthStatus.rpc = "unknown"; // Actual implementation in rpcRoutes
+
+    if (overallStatus === "error") {
+      reply.code(500);
+    }
+
+    return { status: overallStatus, checks: healthStatus };
   });
 
   app.get("/health/ready", async (req, rep) => {

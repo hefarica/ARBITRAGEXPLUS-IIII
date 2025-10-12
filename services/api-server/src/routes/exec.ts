@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { withAuth } from "../security/auth.js";
 import { sendToMotor } from "../ws-client.js";
 import { getExecutions, getExecutionsForRoute } from "../db/queries.js";
+import i18n from "../i18n";
 
 export async function execRoutes(app: FastifyInstance) {
   // Obtener historial de ejecuciones
@@ -52,42 +53,25 @@ export async function execRoutes(app: FastifyInstance) {
     };
   });
 
-  // Solicitar ejecución manual (requiere autenticación)
-  app.post("/exec", {
-    preHandler: withAuth,
-    schema: {
-      body: {
-        type: "object",
-        properties: {
-          routeId: { type: "string" },
-          amount: { type: "number", minimum: 0 }
-        },
-        required: ["routeId", "amount"]
-      }
-    }
-  }, async (req: any, rep) => {
-    const { routeId, amount } = req.body;
-    
-    // Enviar orden de ejecución al ts-motor
-    const sent = sendToMotor({
-      type: "exec_request",
-      routeId,
-      amount
-    });
-    
+  app.post("/exec/queue", { preHandler: withAuth }, async (req, rep) => {
+    const payload = req.body; // El payload debería ser validado con un esquema Zod
+    const sent = sendToMotor({ type: "manual_execution", payload });
+
     if (!sent) {
-      return rep.status(503).send({
-        error: "Service unavailable",
-        message: "Cannot communicate with ts-motor"
-      });
+      return rep.status(503).send({ error: i18n.t("service_unavailable_motor") });
     }
-    
-    return {
-      ok: true,
-      message: "Execution request sent",
-      routeId,
-      amount
-    };
+
+    return { ok: true, message: "Manual execution request sent to ts-motor" };
+  });
+
+  app.post("/exec/clear", { preHandler: withAuth }, async (req, rep) => {
+    const sent = sendToMotor({ type: "clear_queue" });
+
+    if (!sent) {
+      return rep.status(503).send({ error: i18n.t("service_unavailable_motor") });
+    }
+
+    return { ok: true, message: "Clear queue request sent to ts-motor" };
   });
 }
 

@@ -33,7 +33,7 @@ Servicio de API de alto rendimiento para el frontend `alpha-flux-terminal` del p
 
 ```
 ┌─────────────────┐
-│ alpha-flux-     │
+│ alpha-flux-
 │ terminal        │
 │ (Frontend)      │
 └────────┬────────┘
@@ -149,21 +149,21 @@ VITE_API_URL=http://localhost:7080
 ### Ejemplo de uso con SSE
 
 ```typescript
-const eventSource = new EventSource('http://localhost:7080/stream');
+const eventSource = new EventSource(\'http://localhost:7080/stream\');
 
-eventSource.addEventListener('signal', (event) => {
+eventSource.addEventListener(\'signal\', (event) => {
   const data = JSON.parse(event.data);
-  console.log('Nueva señal:', data);
+  console.log(\'Nueva señal:\', data);
 });
 
-eventSource.addEventListener('solver', (event) => {
+eventSource.addEventListener(\'solver\', (event) => {
   const data = JSON.parse(event.data);
-  console.log('Resultado del solver:', data);
+  console.log(\'Resultado del solver:\', data);
 });
 
-eventSource.addEventListener('exec_result', (event) => {
+eventSource.addEventListener(\'exec_result\', (event) => {
   const data = JSON.parse(event.data);
-  console.log('Resultado de ejecución:', data);
+  console.log(\'Resultado de ejecución:\', data);
 });
 ```
 

@@ -29,8 +29,31 @@ Para comunicaciones seguras, puedes usar nuestra clave PGP pública (placeholder
 
 Nos comprometemos a:
 
-*   Responder a los informes de seguridad de manera oportuna.
+*   Acusar recibo de tu reporte en un plazo de 24-48 horas hábiles.
+*   Investigar a fondo la vulnerabilidad reportada.
 *   Mantenerte informado sobre el progreso de la investigación y la resolución.
-*   Reconocer a los investigadores que divulguen vulnerabilidades de manera responsable.
+*   Implementar una solución y desplegarla en un plazo razonable, dependiendo de la severidad de la vulnerabilidad.
+*   Reconocer públicamente a los investigadores que reporten vulnerabilidades de forma responsable (a menos que soliciten lo contrario).
+
+## Ventana de Parcheo
+
+Nuestra ventana de parcheo objetivo es la siguiente:
+
+*   **Crítico (P0):** 24-48 horas
+*   **Alto (P1):** 3-7 días
+*   **Medio (P2):** 1-2 semanas
+*   **Bajo (P3):** 1 mes
+
+Estos plazos pueden variar dependiendo de la complejidad de la vulnerabilidad y los recursos disponibles.
+
+## Exclusiones
+
+Las siguientes actividades están fuera del alcance de nuestra política de divulgación responsable:
+
+*   Ataques de denegación de servicio (DoS/DDoS).
+*   Ingeniería social o phishing.
+*   Vulnerabilidades que requieran acceso físico al sistema.
+*   Vulnerabilidades en servicios de terceros no directamente controlados por ARBITRAGEXPLUS-IIII.
 
 Gracias por tu ayuda para mantener ARBITRAGEXPLUS-IIII seguro.
+
