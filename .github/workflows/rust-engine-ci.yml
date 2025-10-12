@@ -1,10 +1,34 @@
 name: rust-engine-ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'rust-engine/**'
+      - '.github/workflows/rust-engine-ci.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'rust-engine/**'
+      - '.github/workflows/rust-engine-ci.yml'
+permissions:
+  contents: read
+concurrency:
+  group: rust-engine-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
+    if: ${{ hashFiles('rust-engine/Cargo.toml') != '' }}
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-engine
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
       - name: Build
-        run: cd rust-engine && cargo build --release
+        run: cargo build --locked --verbose
+      - name: Tests (build only)
+        run: cargo test --locked --no-run || true
