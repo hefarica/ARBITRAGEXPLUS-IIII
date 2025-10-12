@@ -1,0 +1,20 @@
+{
+  "name": "axp-executor",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/executor.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/executor.js",
+    "dev": "tsx src/executor.ts"
+  },
+  "dependencies": {
+    "ethers": "^6.11.1",
+    "ioredis": "^5.3.2",
+    "pino": "^9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsx": "^4.7.0"
+  }
+}

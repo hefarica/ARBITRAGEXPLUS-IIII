@@ -1,15 +1,24 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
 import { registerRateLimit } from "./security/rateLimit.js";
 import { healthRoutes } from "./routes/health.js";
-import { routeCatalog } from "./routes/routes.js";
+import { routeRoutes } from "./routes/routes.js";
 import { evalRoutes } from "./routes/evals.js";
 import { configRoutes } from "./routes/config.js";
 import { execRoutes } from "./routes/exec.js";
 import { sseRoutes } from "./sse.js";
 import { sheetsRoutes } from "./routes/sheets.js";
+import { adminRoutes } from "./routes/admin.js";
+import { chainsRoutes } from "./routes/chains.js";
+import { dexesRoutes } from "./routes/dexes.js";
+import { exportRoutes } from "./routes/export.js";
+import { oraclesRoutes } from "./routes/oracles.js";
+import { poolsRoutes } from "./routes/pools.js";
+import { statusRoutes } from "./routes/status.js";
 import { env } from "./env.js";
 import { httpRequestCounter, httpRequestDurationSeconds, register } from "./metrics.js";
+import { sendTelegramNotification } from "./utils/notifications/telegram.js";
 
 export async function buildServer() {
   const app = Fastify({
@@ -29,6 +38,20 @@ export async function buildServer() {
     disableRequestLogging: false,
     bodyLimit: 1048576, // 1MB
     keepAliveTimeout: 72000, // 72 segundos
+  });
+
+  // CORS configuration
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", "data:", "https://www.google-analytics.com"],
+        connectSrc: ["'self'", "https://www.google-analytics.com"],
+        frameSrc: ["'self'"],
+      },
+    },
   });
 
   // CORS configuration
@@ -77,10 +100,17 @@ export async function buildServer() {
       return;
     }
 
-    reply.status(error.statusCode || 500).send({
+    const statusCode = error.statusCode || 500;
+    if (statusCode >= 500) {
+      const errorMessage = `Critical API Error: ${error.name || "Internal Server Error"} - ${error.message || "An unexpected error occurred"} at ${request.method} ${request.url}`;
+      console.error(errorMessage);
+      sendTelegramNotification(errorMessage);
+    }
+
+    reply.status(statusCode).send({
       error: error.name || "Internal Server Error",
       message: error.message || "An unexpected error occurred",
-      statusCode: error.statusCode || 500
+      statusCode: statusCode
     });
   });
 
@@ -95,12 +125,19 @@ export async function buildServer() {
 
   // Register routes
   await app.register(healthRoutes);
-  await app.register(routeCatalog);
+  await app.register(routeRoutes);
   await app.register(evalRoutes);
   await app.register(configRoutes);
   await app.register(execRoutes);
   await app.register(sseRoutes);
   await app.register(sheetsRoutes);
+  await app.register(adminRoutes);
+  await app.register(chainsRoutes);
+  await app.register(dexesRoutes);
+  await app.register(exportRoutes);
+  await app.register(oraclesRoutes);
+  await app.register(poolsRoutes);
+  await app.register(statusRoutes);
   await app.register(rpcRoutes);
   await app.register(alertsRoutes);
   await app.register(pythRoutes);
@@ -131,21 +168,3 @@ export async function buildServer() {
   return app;
 }
 
-
-
-import { statusRoutes } from "./routes/status.js";
-
-
-  await app.register(statusRoutes);
-
-
-import { rpcRoutes } from "./routes/rpc.js";
-
-
-import { alertsRoutes } from "./routes/alerts.js";
-
-
-import { pythRoutes } from "./routes/pyth.js";
-
-
-import { versionRoutes } from "./routes/version.js";

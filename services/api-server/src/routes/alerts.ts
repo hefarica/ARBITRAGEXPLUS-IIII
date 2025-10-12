@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { AlertSchema } from "../types";
+import { sendTelegramNotification } from "../utils/notifications/telegram";
 import { getCache, setCache } from "../redis";
 import { getAlerts } from "../utils/db";
 
@@ -20,4 +21,21 @@ export async function alertsRoutes(app: FastifyInstance) {
     }
   });
 }
+
+
+
+  app.post("/alerts/notify", async (request, reply) => {
+    const { message } = request.body as { message: string };
+    if (!message) {
+      return reply.code(400).send({ error: "Missing message for notification" });
+    }
+
+    try {
+      await sendTelegramNotification(message);
+      return { success: true, message: "Telegram notification sent" };
+    } catch (error) {
+      app.log.error("Error sending Telegram notification:", error);
+      reply.code(500).send({ error: "Failed to send Telegram notification" });
+    }
+  });
 

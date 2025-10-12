@@ -97,3 +97,50 @@ export async function ensureSheetExists(sheetTitle: string): Promise<void> {
   }
 }
 
+
+
+export async function listNamedRanges(): Promise<any[]> {
+  if (!sheetsClient) {
+    throw new Error("Google Sheets client not initialized.");
+  }
+  const sheets = google.sheets({ version: "v4", auth: sheetsClient });
+  const spreadsheetId = process.env.GSHEET_ID;
+
+  try {
+    const response = await sheets.spreadsheets.get({
+      spreadsheetId,
+      fields: "namedRanges",
+    });
+    return response.data.namedRanges || [];
+  } catch (error) {
+    console.error("Error listing named ranges:", error);
+    throw error;
+  }
+}
+
+export async function getNamedRangeValues(namedRangeName: string): Promise<any[][]> {
+  if (!sheetsClient) {
+    throw new Error("Google Sheets client not initialized.");
+  }
+  const sheets = google.sheets({ version: "v4", auth: sheetsClient });
+  const spreadsheetId = process.env.GSHEET_ID;
+
+  try {
+    const namedRanges = await listNamedRanges();
+    const targetRange = namedRanges.find(nr => nr.name === namedRangeName);
+
+    if (!targetRange || !targetRange.range) {
+      throw new Error(`Named range "${namedRangeName}" not found or has no associated range.`);
+    }
+
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: targetRange.range.sheetId ? `${targetRange.range.sheetId}!${targetRange.range.startRowIndex + 1}:${targetRange.range.endRowIndex}` : targetRange.range.a1Notation,
+    });
+    return response.data.values || [];
+  } catch (error) {
+    console.error(`Error getting values for named range "${namedRangeName}":`, error);
+    throw error;
+  }
+}
+

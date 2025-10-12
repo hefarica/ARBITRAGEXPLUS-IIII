@@ -1,0 +1,2 @@
+fn(Json<RankRequest>) -> impl Future<Output = impl IntoResponse> {rank_routes}
+fn(Json<RankRequest>) -> impl Future<Output = impl IntoResponse> {rank_routes}: Handler<_, _>

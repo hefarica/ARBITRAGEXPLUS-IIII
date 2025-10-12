@@ -1,0 +1,185 @@
+project: ARBITRAGEXPLUS-Autonomous-Orchestrator
+generated_at: '2025-10-12T10:01:47.984372Z'
+source_summary_file: Resumen del Análisis de Gaps y Tareas AXP.md
+manus_agent: manus.ia
+tasks:
+  completed:
+  - epic: Higiene de repos & documentación
+    task: 'docs-002: Añadir CONTRIBUTING.md: Se ha creado y actualizado un archivo
+      `CONTRIBUTING.md` detallado.'
+  - epic: Higiene de repos & documentación
+    task: 'docs-004: SECURITY.md: Se ha creado y actualizado un archivo `SECURITY.md`
+      con un proceso de reporte de vulnerabilidades.'
+  - epic: Higiene de repos & documentación
+    task: 'docs-005: ADR-000 a 005: Se han creado los Architecture Decision Records
+      (ADRs) para las decisiones clave de arquitectura (Hono/Fastify, Redis, Drizzle,
+      Pyth, Colas de Mensajes).'
+  - epic: Higiene de repos & documentación
+    task: 'docs-007: README por paquete: Se han creado archivos `README.md` básicos
+      para los servicios `pyth-signal-watcher`, `sheets-sync`, `executor-ts`, `api-server`,
+      `optimizer-ts`, `ts-motor` y `rust-core`.'
+  - epic: Higiene de repos & documentación
+    task: 'docs-008: ENV EXAMPLE: Se han creado archivos `.env.example` para los servicios
+      `pyth-signal-watcher`, `sheets-sync`, `executor-ts`, `api-server`, `optimizer-ts`,
+      `ts-motor` y `rust-core`.'
+  - epic: Entornos & secretos
+    task: 'sec-003: Matrices de entornos: Se ha creado el archivo `config/environments.ts`
+      para definir la configuración de entornos.'
+  - epic: Entornos & secretos
+    task: 'sec-005: Protección de Service Account: Se ha creado el archivo `docs/service_account_protection.md`
+      documentando la protección de la Service Account.'
+  - epic: Entornos & secretos
+    task: 'sec-006: Restricción IP RPC: Se ha creado el archivo `docs/rpc_ip_restriction.md`
+      documentando la restricción de IP para RPCs.'
+  - epic: Google Sheets (cerebro)
+    task: 'sheets-016: Custom Functions (arrays): Se ha actualizado `ARBITRAGEXPLUS-IIII/apps-script/Code.gs`
+      con las funciones `DEXES()`, `POOLS()`, `ROUTES()` y el endpoint `Push Config`.'
+  - epic: Google Sheets (cerebro)
+    task: 'sheets-017: Push Config (GAS): Se ha implementado el endpoint `POST /sheets/push-config`
+      en el BFF y se ha documentado la configuración de Apps Script en `docs/google_sheets_apps_script_setup.md`.'
+  - epic: BFF / API intermedio
+    task: 'bff-001: Bootstrap BFF: Se ha configurado un `api-server` básico con Fastify,
+      TypeScript y Zod. Se ha corregido la implementación inicial de Hono a Fastify
+      para alinearse con la base de código existente.'
+  - epic: BFF / API intermedio
+    task: 'bff-002: Schema zod: Se ha creado `src/types.ts` para los esquemas Zod
+      compartidos y se han integrado en el `api-server`.'
+  - epic: BFF / API intermedio
+    task: 'bff-003: Endpoint /health: Se ha implementado el endpoint `/health` con
+      comprobaciones de Redis, Database y Google Sheets.'
+  - epic: BFF / API intermedio
+    task: 'bff-004: Endpoint /config (GET/POST): Se ha implementado el endpoint `/config`
+      para obtener y actualizar la configuración viva, utilizando caché y Google Sheets.'
+  - epic: BFF / API intermedio
+    task: 'bff-005: SSE /stream: Se ha creado `src/sse.ts` y se han integrado las
+      rutas SSE en el `api-server`.'
+  - epic: BFF / API intermedio
+    task: 'bff-006: WS /ws: Se ha creado `src/ws.ts` y se han integrado las rutas
+      WebSocket en el `api-server`.'
+  - epic: BFF / API intermedio
+    task: 'bff-007: Cache Redis: Se ha configurado Redis para caching y pub/sub, y
+      se ha integrado en el `api-server`.'
+  - epic: BFF / API intermedio
+    task: 'bff-008: Auth por API-Key: Se ha creado `src/auth.ts` para la autenticación
+      por API Key y se ha integrado en las rutas protegidas.'
+  - epic: BFF / API intermedio
+    task: 'bff-009: i18n: Se ha creado `src/i18n.ts` y se han configurado los archivos
+      de localización `es/translation.json` y `en/translation.json`.'
+  - epic: BFF / API intermedio
+    task: 'bff-010: Versionado: Se ha implementado el endpoint `/v1/version` con la
+      información de versionado.'
+  - epic: BFF / API intermedio
+    task: 'bff-011: GET /routes/live: Se ha implementado el endpoint `/routes/live`
+      utilizando la base de datos y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-014: POST /exec/queue: Se ha implementado el endpoint `/exec/queue`
+      para encolar ejecuciones manuales.'
+  - epic: BFF / API intermedio
+    task: 'bff-015: POST /exec/clear: Se ha implementado el endpoint `/exec/clear`
+      para limpiar la cola/estado.'
+  - epic: BFF / API intermedio
+    task: 'bff-016: GET /alerts: Se ha implementado el endpoint `/alerts` utilizando
+      la base de datos y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-017: GET /rpc/latency: Se ha implementado el endpoint `/rpc/latency`
+      con lógica de ping a RPCs y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-018: GET /oracles/prices: Se ha implementado el endpoint `/oracles/prices`
+      con un mock de datos.'
+  - epic: BFF / API intermedio
+    task: 'bff-019: GET /pools: Se ha implementado el endpoint `/pools` utilizando
+      la base de datos y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-020: GET /dexes: Se ha implementado el endpoint `/dexes` utilizando
+      la base de datos y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-021: GET /chains: Se ha implementado el endpoint `/chains` utilizando
+      la base de datos y caché.'
+  - epic: BFF / API intermedio
+    task: 'bff-023: GET /export/json: Se ha implementado el endpoint `/export/json`
+      para exportar datos.'
+  - epic: BFF / API intermedio
+    task: 'bff-024: Admin: /metrics: Se ha implementado el endpoint `/admin/metrics`
+      para métricas de Prometheus.'
+  - epic: BFF / API intermedio
+    task: 'bff-025: Admin: /logs: Se ha implementado un placeholder para el endpoint
+      `/admin/logs`.'
+  - epic: Base de datos & Drizzle ORM
+    task: 'db-001: Modelo Drizzle: Se ha creado el modelo Drizzle en `db/schema.ts`.'
+  - epic: Base de datos & Drizzle ORM
+    task: 'db-002: DB URL: Se ha documentado la necesidad de la variable `DATABASE_URL`.'
+  - epic: Base de datos & Drizzle ORM
+    task: 'db-004: Índices críticos: Se ha documentado la necesidad de índices críticos.'
+  pending:
+  - epic: Entornos & secretos
+    task: 'sec-001: Vault/1Password/Google Secret Manager: Almacenar llaves (privadas,
+      SA Sheets, Telegram) fuera de git. Acción requerida: Configuración manual en
+      el proveedor de secretos elegido (ej. Google Secret Manager) y configuración
+      de CI/CD para inyectar estos secretos de forma segura.'
+  - epic: Entornos & secretos
+    task: 'sec-007: Rate limiting API: Hono/Express rate limit por API key/Origin.
+      Acción requerida: Implementación de middleware de rate limiting en el `api-server`
+      y configuración de umbrales.'
+  - epic: Entornos & secretos
+    task: 'sec-008: CORS estricto: Solo dominios del dashboard y admin. Acción requerida:
+      Configuración estricta de CORS en el `api-server`.'
+  - epic: Entornos & secretos
+    task: 'sec-009: Headers de seguridad: Helmet, no sniff, HSTS, CSP mínima. Acción
+      requerida: Implementación de middleware de seguridad en el `api-server`.'
+  - epic: Google Sheets (cerebro)
+    task: 'sheets-001 a sheets-015: Rangos nombrados base: Crear/ajustar rangos nombrados
+      por panel. Acción requerida: Configuración manual de rangos nombrados en Google
+      Sheets.'
+  - epic: Google Sheets (cerebro)
+    task: 'sheets-018: Sync Thresholds: Menú para sincronizar gaps/params con BFF/Redis.
+      Acción requerida: Implementación de la función `Sync Thresholds` en Google Apps
+      Script, haciendo un POST al BFF.'
+  - epic: Motor Rust (cálculo & orquestación)
+    task: 'rust-001 a rust-012: Core Tokio loop: Loop asíncrono para cálculo de rutas,
+      con timers y cancelación. Acción requerida: Implementación detallada del motor
+      Rust para el cálculo y orquestación de rutas.'
+  - epic: Conectores DEX
+    task: 'dex-001 a dex-010: Conectores DEX: Implementación de conectores para DEX
+      específicos. Acción requerida: Desarrollo de la lógica de conexión y consulta
+      para cada DEX.'
+  - epic: Generación y ranking de rutas
+    task: 'routes-001 a routes-008: Generación y ranking de rutas: Lógica para generar
+      y clasificar rutas de arbitraje. Acción requerida: Implementación de algoritmos
+      de generación y ranking de rutas, probablemente en el motor Rust.'
+  - epic: Riesgo & gobernanza
+    task: 'risk-001 a risk-005: Gestión de riesgo: Implementación de modelos de riesgo
+      y gobernanza. Acción requerida: Desarrollo de la lógica de gestión de riesgo.'
+  - epic: Orquestación y colas
+    task: 'orch-001 a orch-006: Orquestación y colas: Implementación de la lógica
+      de orquestación y gestión de colas. Acción requerida: Desarrollo de la lógica
+      de orquestación y colas, posiblemente utilizando Redis Streams o un sistema
+      de colas dedicado.'
+  - epic: Alertas y notificaciones
+    task: 'alerts-001 a alerts-005: Alertas y notificaciones: Sistema de alertas y
+      notificaciones. Acción requerida: Implementación del sistema de alertas y notificaciones
+      (ej. Telegram, Slack).'
+  - epic: Observabilidad
+    task: 'obs-001 a obs-006: Observabilidad: Métricas, logs y trazas. Acción requerida:
+      Configuración de un stack de observabilidad (Prometheus, Grafana, Loki, Jaeger).'
+  - epic: CI/CD
+    task: 'ci-cd-001: CI/CD para Monorepo: Configurar CI/CD para el monorepo con GitHub
+      Actions. Acción requerida: Configuración de GitHub Actions para builds y despliegues
+      automatizados.'
+  - epic: CI/CD
+    task: 'ci-cd-002: Despliegue Blue/Green o Canary: Implementar estrategia de despliegue
+      Blue/Green o Canary. Acción requerida: Configuración de la infraestructura y
+      pipelines de despliegue para Blue/Green o Canary.'
+  - epic: CI/CD
+    task: 'ci-cd-003: Pruebas de carga en CI/CD: Integrar pruebas de carga (k6) en
+      el pipeline de CI/CD. Acción requerida: Creación de scripts k6 e integración
+      en GitHub Actions.'
+execution:
+  strategy: strict-sequencing-with-guarded-loops
+  concurrency:
+    max_workers: 4
+    explain: Usa paralelismo para tareas IO-bound (instalaciones, builds, lint/test),
+      pero secuencia estricta en pasos con dependencias fuertes.
+  idempotency: Cada tarea se marca en .manus/state.json; no se repite si ya fue exitosa
+    salvo flag --force.
+  rollback: Scripts incluyen 'trap' y backups mínimos para revertir cambios simples
+    en archivos generados.

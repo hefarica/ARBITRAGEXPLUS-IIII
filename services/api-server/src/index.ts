@@ -1,24 +1,59 @@
 import fastify from 'fastify';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
-import { initGoogleSheets, readSheet, writeSheet, ensureSheetExists } from './sheets/sheets';
+import { initGoogleSheets, readSheet, writeSheet, ensureSheetExists, getNamedRangeValues } from './sheets/sheets';
 import { getRedis, setCache, getCache, publishMessage, subscribeToChannel } from './redis';
 import { HealthSchema, ConfigSchema, RouteSchema, PoolSchema, DexSchema, AlertSchema } from './types';
+import * as Sentry from "@sentry/node";
+import { Integrations as SentryIntegrations } from "@sentry/integrations";
 import i18n from './i18n';
 import { getRoutes, getPools, getDexes, getAlerts, getRouteById, updateRouteStatus } from './utils/db';
+import { register } from './metrics';
 
 const app = fastify({
-  logger: true,
+  logger: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        colorize: process.env.NODE_ENV !== 'production',
+        translateTime: 'SYS:HH:MM:ss Z',
+        ignore: 'pid,hostname',
+      },
+    },
+    level: process.env.LOG_LEVEL || 'info',
+  },
 });
 
+// Inicializar Sentry
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.ENVIRONMENT || "development",
+    tracesSampleRate: 1.0,
+    integrations: [
+      new SentryIntegrations.Http({ tracing: true }),
+      // new SentryIntegrations.Undici(), // Undici es para Node.js 18+, Fastify usa Node.js http/https
+    ],
+  });
+  app.log.info("Sentry initialized.");
+} else {
+  app.log.warn("Sentry DSN not provided. Sentry will not be initialized.");
+}
+
+
 app.register(cors, {
-  origin: '*',
+  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true,
 });
 
 app.register(rateLimit, {
   max: 100,
   timeWindow: '1 minute',
 });
+
+app.register(helmet);
 
 // Inicialización de Redis y Google Sheets
 async function initializeServices() {
@@ -78,7 +113,7 @@ app.get('/config', async (request, reply) => {
   }
 
   try {
-    const configValues = await readSheet('CONFIG!A1:B10'); // Ejemplo de rango
+    const configValues = await getNamedRangeValues("CONFIG_PARAMS"); // Usar rango nombrado
     const config = {
       thresholds: { gap: parseFloat(configValues[0][1]), roi: parseFloat(configValues[1][1]) },
       routes_enabled: configValues[2][1].split(','),
@@ -186,4 +221,11 @@ const start = async () => {
 };
 
 start();
+
+
+
+app.get("/metrics", async (request, reply) => {
+  reply.header("Content-Type", register.contentType);
+  reply.send(await register.metrics());
+});
 

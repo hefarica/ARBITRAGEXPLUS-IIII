@@ -68,3 +68,47 @@ setInterval(() => {
 
 export { register };
 
+
+
+// Métricas para el optimizador
+export const optimizerRunsTotal = new client.Counter({
+  name: 'optimizer_runs_total',
+  help: 'Total number of optimizer runs',
+});
+
+export const optimizerErrorsTotal = new client.Counter({
+  name: 'optimizer_errors_total',
+  help: 'Total number of errors in optimizer runs',
+});
+
+export const solverDurationSeconds = new client.Histogram({
+  name: 'optimizer_solver_duration_seconds',
+  help: 'Duration of the ILP solver in seconds',
+  buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
+});
+
+export const routesSelectedGauge = new client.Gauge({
+  name: 'optimizer_routes_selected_total',
+  help: 'Number of routes selected by the optimizer',
+});
+
+// Métricas para el motor Rust
+export const rustEngineRequestsTotal = new client.Counter({
+  name: 'rust_engine_requests_total',
+  help: 'Total number of requests to the Rust engine',
+  labelNames: ['endpoint'],
+});
+
+export const rustEngineErrorsTotal = new client.Counter({
+  name: 'rust_engine_errors_total',
+  help: 'Total number of errors from the Rust engine',
+  labelNames: ['endpoint'],
+});
+
+export const rustEngineDurationSeconds = new client.Histogram({
+  name: 'rust_engine_request_duration_seconds',
+  help: 'Duration of requests to the Rust engine in seconds',
+  labelNames: ['endpoint'],
+  buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
+});
+

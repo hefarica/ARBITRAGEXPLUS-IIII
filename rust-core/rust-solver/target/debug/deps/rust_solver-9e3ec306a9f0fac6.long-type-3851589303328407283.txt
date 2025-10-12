@@ -1,0 +1,2 @@
+fn(Json<ScoreRequest>) -> impl Future<Output = impl IntoResponse> {score_route}
+fn(Json<ScoreRequest>) -> impl Future<Output = impl IntoResponse> {score_route}: Handler<_, _>

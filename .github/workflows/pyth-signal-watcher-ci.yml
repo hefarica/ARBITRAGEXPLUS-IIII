@@ -1,0 +1,95 @@
+name: Pyth Signal Watcher CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'services/pyth-signal-watcher/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'services/pyth-signal-watcher/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+          run_install: false
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: |
+          echo "PNPM_CACHE_STORE=$(pnpm store path)" >> $GITHUB_ENV
+
+      - uses: actions/cache@v4
+        name: Setup pnpm cache
+        with:
+          path: ${{ env.PNPM_CACHE_STORE }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Pyth Signal Watcher
+        run: pnpm --filter @services/pyth-signal-watcher build
+
+      - name: Run lint
+        run: pnpm --filter @services/pyth-signal-watcher lint
+
+      - name: Run tests
+        run: pnpm --filter @services/pyth-signal-watcher test
+
+      - name: Run Semgrep for security analysis
+        uses: returntocorp/semgrep-action@v1
+        with:
+          directory: services/pyth-signal-watcher
+          config: auto
+
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./services/pyth-signal-watcher
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-pyth-signal-watcher:latest
+            ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-pyth-signal-watcher:${{ github.sha }}
+
+      - name: Generate SLSA provenance
+        uses: slsa-framework/slsa-github-generator/.github/actions/generator@v2.0.0
+        with:
+          base-image: ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-pyth-signal-watcher:latest
+          image: ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-pyth-signal-watcher:${{ github.sha }}
+          tag: ${{ github.sha }}
+          provenance-name: pyth-signal-watcher-provenance.json
+
+      - name: Create Release Tag (on main branch push)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          VERSION=$(date +'%Y%m%d%H%M%S')
+          git tag -a "pyth-signal-watcher-v$VERSION" -m "Release Pyth Signal Watcher v$VERSION"
+          git push origin "pyth-signal-watcher-v$VERSION"

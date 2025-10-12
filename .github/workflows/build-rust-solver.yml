@@ -1,0 +1,80 @@
+name: Build Rust Solver
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'rust-core/rust-solver/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'rust-core/rust-solver/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+      
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust-core/rust-solver/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      
+      - name: Build Rust Solver
+        run: |
+          cd rust-core/rust-solver
+          cargo build --release
+          strip target/release/rust-solver
+          mv target/release/rust-solver target/release/rust-solver-binary
+
+      - name: Run Semgrep for security analysis
+        uses: returntocorp/semgrep-action@v1
+        with:
+          directory: rust-core/rust-solver
+          config: auto
+
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./rust-core/rust-solver
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-rust-solver:latest
+            ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-rust-solver:${{ github.sha }}
+
+      - name: Generate SLSA provenance
+        uses: slsa-framework/slsa-github-generator/.github/actions/generator@v2.0.0
+        with:
+          base-image: ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-rust-solver:latest
+          image: ${{ secrets.DOCKER_USERNAME }}/arbitragexplus-rust-solver:${{ github.sha }}
+          tag: ${{ github.sha }}
+          provenance-name: rust-solver-provenance.json
+
+      - name: Create Release Tag (on main branch push)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          VERSION=$(date +'%Y%m%d%H%M%S')
+          git tag -a "rust-solver-v$VERSION" -m "Release Rust Solver v$VERSION"
+          git push origin "rust-solver-v$VERSION"
+

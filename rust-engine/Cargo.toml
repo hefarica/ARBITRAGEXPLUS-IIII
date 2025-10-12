@@ -1,0 +1,13 @@
+[package]
+name = "axp-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.36", features = ["full"] }
+redis = { version = "0.25", features = ["aio", "tokio-comp"] }
+anyhow = "1.0"
+rand = "0.8"
+statrs = "0.16"

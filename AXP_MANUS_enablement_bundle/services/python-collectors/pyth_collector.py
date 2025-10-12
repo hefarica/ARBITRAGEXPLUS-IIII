@@ -1,0 +1,1 @@
+print('pyth collector stub')

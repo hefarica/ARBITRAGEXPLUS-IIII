@@ -1,3 +1,3 @@
-# ARBITRAGEXPLUS — Paquete de Implementación (v1.1)
+# MANUS Render Deploy Bundle v1
 
-Plantilla completa con contratos, servicios TS, Apps Script, plantilla Sheets/Excel y utilidades. Prioriza RPCs de PublicNode y respaldo LlamaNodes. Ver estructura en carpetas.
+Este paquete habilita a MANUS para desplegar ambos repos (backend+frontend) en Render.com (plan free) con autodeploy desde GitHub.

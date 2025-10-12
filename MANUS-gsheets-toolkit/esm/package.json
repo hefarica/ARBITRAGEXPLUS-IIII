@@ -1,0 +1,26 @@
+{
+  "name": "manus-gsheets-toolkit-esm",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/index.ts",
+    "demo:get": "tsx src/demo-get.ts",
+    "demo:batchUpdate": "tsx src/demo-batch-update.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "google-auth-library": "^9.14.1",
+    "googleapis": "^133.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.20",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4"
+  }
+}

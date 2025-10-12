@@ -5,6 +5,7 @@ import { PythOracle, PythConfig } from './pyth';
 import { SheetsLogger } from './sheetsLogger';
 import { Route, SwapStep, FlashloanStep, ExecutionResult, ExecutionError } from './types';
 import { getAdapter } from './dexAdapters';
+import { executeFlashLoanSwap, simulateFlashLoanSwap, calculateSlippage } from './flash_orchestrator';
 import WebSocket from 'ws';
 import * as Sentry from "@sentry/node";
 import http from "http";
@@ -149,32 +150,57 @@ export async function executeRoute(route: Route): Promise<ExecutionResult | null
 
     // 3. Construct the final transaction
     let tx;
+    let actualAmountOut: ethers.BigNumber = ethers.BigNumber.from(0); // Inicializar con un valor predeterminado
+
+    // Simulación (dry-run) antes de la ejecución real
+    if (process.env.ENABLE_DRY_RUN === 'true') {
+      console.log('Performing dry-run simulation...');
+      const dummyFlashLoanSwapParams = {
+        amount: route.flashloan?.amount || ethers.BigNumber.from(0),
+        tokenIn: route.flashloan?.token || '',
+        tokenOut: route.steps[route.steps.length - 1]?.tokenOut || '',
+        path: route.steps.map(step => step.tokenIn).filter((v, i, a) => a.indexOf(v) === i) as string[], // Ejemplo de path
+        targetDEX: route.steps[0]?.dex || '',
+      };
+      await simulateFlashLoanSwap(dummyFlashLoanSwapParams);
+      console.log('Dry-run simulation completed.');
+    }
+
     if (route.flashloan) {
       const flashloanStep: FlashloanStep = route.flashloan;
-      const adapter = getAdapter(flashloanStep.protocol);
-      if (!adapter || !adapter.supportsFlashloan) {
-        throw new Error(`Unsupported flashloan protocol or adapter does not support flashloans: ${flashloanStep.protocol}`);
-      }
-      const encodedFlashloanData = adapter.getCallData(flashloanStep, route); 
-
-      tx = await executorContract.executeFlashloan(
-        flashloanStep.token,
-        flashloanStep.amount,
-        EXECUTOR_CONTRACT_ADDRESS, 
-        encodedFlashloanData 
-      );
-      console.warn('Flashloan execution is a placeholder. The `data` parameter needs to contain the encoded swaps for the Executor contract to process.');
+      const flashLoanSwapParams = {
+        amount: flashloanStep.amount,
+        tokenIn: flashloanStep.token,
+        tokenOut: route.steps[route.steps.length - 1]?.tokenOut || '', // Asumimos el último token de la ruta
+        path: route.steps.map(step => step.tokenIn).filter((v, i, a) => a.indexOf(v) === i) as string[],
+        targetDEX: flashloanStep.protocol,
+      };
+      const executionResult = await executeFlashLoanSwap(flashLoanSwapParams);
+      tx = executionResult.transactionHash; // Asumimos que devuelve el hash de la transacción
+      actualAmountOut = executionResult.profit; // Asumimos que el profit es el monto de salida para slippage
     } else {
       const aggregatedCallData = ethers.utils.defaultAbiCoder.encode(['bytes[]'], [callDatas]);
       tx = await executorContract.executeSwap(
         EXECUTOR_CONTRACT_ADDRESS, 
         aggregatedCallData
       );
+      // Para el cálculo de slippage, necesitaríamos el monto esperado y el monto real de salida.
+      // Esto es un placeholder, en un escenario real se obtendría del evento del contrato o de la simulación.
+      actualAmountOut = route.expectedProfit; // Placeholder
     }
 
-    console.log(`Transaction sent: ${tx.hash}`);
-    const receipt = await tx.wait();
+    console.log(`Transaction sent: ${tx.hash || tx}`);
+    const receipt = await (tx.wait ? tx.wait() : provider.waitForTransaction(tx)); // Manejar si tx es solo el hash
     console.log(`Transaction confirmed in block ${receipt.blockNumber}`);
+
+    // 4. Calculate profit and gas used
+    const profit = route.expectedProfit; // Simplified: assuming expected profit is actual profit
+    const gasUsed = BigNumber.from(receipt.gasUsed);
+
+    // Calcular slippage (placeholder, requiere montos reales de entrada/salida)
+    const expectedAmountOut = route.expectedProfit; // Esto debería ser el monto esperado de salida del último paso
+    const slippage = calculateSlippage(expectedAmountOut, actualAmountOut);
+    console.log(`Slippage: ${slippage * 100}%`);
 
     // 4. Calculate profit and gas used
     const profit = route.expectedProfit; // Simplified: assuming expected profit is actual profit
