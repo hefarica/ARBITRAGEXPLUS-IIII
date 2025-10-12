@@ -223,38 +223,137 @@ class DataCollector:
         print(f"[INFO] Obtenidos {len(assets)} assets")
         return assets
     
+    def _query_subgraph(self, url: str, query: str) -> Dict[str, Any]:
+        """Ejecuta una consulta GraphQL a un subgraph."""
+        try:
+            response = self.session.post(url, json={'query': query}, timeout=15)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"[ERROR] Error al consultar subgraph {url}: {e}")
+            return {}
+
     def fetch_pools_raw(self) -> List[Dict[str, Any]]:
-        """Obtener pools crudos (simulado)"""
-        print("[INFO] Obteniendo pools crudos...")
-        # En producción, esto vendría de Subgraphs/WS
-        pools = [
-            {
-                'pool_address': '0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640',
-                'chain_id': 1,
-                'dex_name': 'UniswapV3',
-                'token0': 'USDC',
-                'token1': 'WETH',
-                'fee': 500,
-                'liq_usd': 100000000,
-                'vol_7h_usd': 5000000,
-                'vol_24h_usd': 15000000,
-                'risk_level': 'Bajo'
+        """Obtener pools crudos desde Subgraphs"""
+        print("[INFO] Obteniendo pools crudos desde Subgraphs...")
+        all_pools = []
+
+        subgraph_configs = {
+            "Ethereum": {
+                "chain_id": 1,
+                "uniswap_v3": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3",
+                "uniswap_v2": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v2"
             },
-            {
-                'pool_address': '0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852',
-                'chain_id': 1,
-                'dex_name': 'UniswapV2',
-                'token0': 'WETH',
-                'token1': 'USDT',
-                'fee': 3000,
-                'liq_usd': 80000000,
-                'vol_7h_usd': 4000000,
-                'vol_24h_usd': 12000000,
-                'risk_level': 'Bajo'
+            "BSC": {
+                "chain_id": 56,
+                "pancakeswap_v3": "https://api.thegraph.com/subgraphs/name/pancakeswap/exchange-v3-bsc",
+                "pancakeswap_v2": "https://api.thegraph.com/subgraphs/name/pancakeswap/exchange-v2"
+            },
+            "Polygon": {
+                "chain_id": 137,
+                "uniswap_v3": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3-polygon",
+                "quickswap_v2": "https://api.thegraph.com/subgraphs/name/sameepsi/quickswap"
+            },
+            "Arbitrum": {
+                "chain_id": 42161,
+                "uniswap_v3": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3-arbitrum",
+                "sushiswap_v2": "https://api.thegraph.com/subgraphs/name/sushiswap/arbitrum-exchange"
+            },
+            "Base": {
+                "chain_id": 8453,
+                "uniswap_v3": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3-base"
+            },
+            "Optimism": {
+                "chain_id": 10,
+                "uniswap_v3": "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3-optimism"
             }
-        ]
-        print(f"[INFO] Obtenidos {len(pools)} pools")
-        return pools
+        }
+
+        for chain_name, config in subgraph_configs.items():
+            chain_id = config["chain_id"]
+            print(f"[INFO] Obteniendo pools para {chain_name} (Chain ID: {chain_id})...")
+
+            # Uniswap V3 / PancakeSwap V3 Query
+            for dex_type in ["uniswap_v3", "pancakeswap_v3"]:
+                subgraph_url = config.get(dex_type)
+                if subgraph_url:
+                    query = """
+                    {
+                      pools(first: 100, orderBy: totalValueLockedUSD, orderDirection: desc) {
+                        id
+                        token0 {
+                          symbol
+                          id
+                          decimals
+                        }
+                        token1 {
+                          symbol
+                          id
+                          decimals
+                        }
+                        feeTier
+                        totalValueLockedUSD
+                        volumeUSD
+                      }
+                    }
+                    """
+                    result = self._query_subgraph(subgraph_url, query)
+                    if result and "data" in result and "pools" in result["data"]:
+                        for pool_data in result["data"]["pools"]:
+                            all_pools.append({
+                                "pool_address": pool_data["id"],
+                                "chain_id": chain_id,
+                                "dex_name": dex_type.replace("_", "-").upper(),
+                                "token0": pool_data["token0"]["symbol"],
+                                "token1": pool_data["token1"]["symbol"],
+                                "fee": int(pool_data["feeTier"]) / 10000, # Convertir a porcentaje
+                                "liq_usd": float(pool_data["totalValueLockedUSD"]),
+                                "vol_7h_usd": float(pool_data["volumeUSD"]) / 3, # Estimación simple
+                                "vol_24h_usd": float(pool_data["volumeUSD"]),
+                                "risk_level": "Bajo" # Placeholder, se refinará con anti-rug
+                            })
+
+            # Uniswap V2 / PancakeSwap V2 / Quickswap V2 / SushiSwap V2 Query
+            for dex_type in ["uniswap_v2", "pancakeswap_v2", "quickswap_v2", "sushiswap_v2"]:
+                subgraph_url = config.get(dex_type)
+                if subgraph_url:
+                    query = """
+                    {
+                      pairs(first: 100, orderBy: reserveUSD, orderDirection: desc) {
+                        id
+                        token0 {
+                          symbol
+                          id
+                          decimals
+                        }
+                        token1 {
+                          symbol
+                          id
+                          decimals
+                        }
+                        reserveUSD
+                        volumeUSD
+                      }
+                    }
+                    """
+                    result = self._query_subgraph(subgraph_url, query)
+                    if result and "data" in result and "pairs" in result["data"]:
+                        for pair_data in result["data"]["pairs"]:
+                            all_pools.append({
+                                "pool_address": pair_data["id"],
+                                "chain_id": chain_id,
+                                "dex_name": dex_type.replace("_", "-").upper(),
+                                "token0": pair_data["token0"]["symbol"],
+                                "token1": pair_data["token1"]["symbol"],
+                                "fee": 0.003, # V2 typically 0.3%
+                                "liq_usd": float(pair_data["reserveUSD"]),
+                                "vol_7h_usd": float(pair_data["volumeUSD"]) / 3, # Estimación simple
+                                "vol_24h_usd": float(pair_data["volumeUSD"]),
+                                "risk_level": "Bajo" # Placeholder, se refinará con anti-rug
+                            })
+
+        print(f"[INFO] Obtenidos {len(all_pools)} pools de Subgraphs")
+        return all_pools
     
     def _get_chain_id(self, chain_name: str) -> int:
         """Mapear nombre de cadena a chain_id"""
@@ -271,7 +370,7 @@ class DataCollector:
     def _calculate_confidence(self, dex: Dict[str, Any]) -> float:
         """Calcular confianza heurística del DEX"""
         # Heurística simple basada en TVL y edad
-        tvl = dex.get('tvl', 0)
+        tvl = dex.get("tvl", 0)
         if tvl > 1000000000:  # > $1B
             return 95.0
         elif tvl > 100000000:  # > $100M
@@ -280,6 +379,85 @@ class DataCollector:
             return 70.0
         else:
             return 50.0
+
+    def check_contract_safety(self, chain_id: int, contract_address: str) -> Dict[str, Any]:
+        """Verifica la seguridad de un contrato (honeypot, rug pull, etc.) usando APIs externas o heurísticas.
+        Esto es un placeholder y en un entorno real usaría servicios como GoPlus Security o análisis on-chain.
+        """
+        print(f"[INFO] Verificando seguridad del contrato {contract_address} en Chain ID {chain_id}...")
+        # Simulación de verificación de seguridad
+        safety_score = 100 # Asumimos seguro por defecto
+        is_honeypot = False
+        is_proxy = False
+        has_mint_function = False
+        
+        # Aquí se integrarían llamadas a APIs como GoPlus Security o análisis de código bytecode
+        # Por ejemplo:
+        # try:
+        #     response = requests.get(f"https://api.gopluslabs.io/api/v1/token_security/{chain_id}?contract_addresses={contract_address}")
+        #     data = response.json()
+        #     # Parsear data para honeypot, mintable, etc.
+        # except Exception as e:
+        #     print(f"[WARN] Error al consultar GoPlus Security: {e}")
+
+        # Heurísticas simples (ejemplo)
+        if contract_address.startswith("0xdead") or contract_address.endswith("beef"): # Ejemplo de dirección sospechosa
+            safety_score -= 20
+            is_honeypot = True
+        
+        if safety_score < 70:
+            risk_level = "Alto"
+        elif safety_score < 90:
+            risk_level = "Medio"
+        else:
+            risk_level = "Bajo"
+
+        return {
+            "contract_address": contract_address,
+            "safety_score": safety_score,
+            "is_honeypot": is_honeypot,
+            "is_proxy": is_proxy,
+            "has_mint_function": has_mint_function,
+            "risk_level": risk_level
+        }
+
+    def analyze_whale_concentration(self, chain_id: int, token_address: str) -> Dict[str, Any]:
+        """Analiza la concentración de ballenas para un token dado.
+        Esto es un placeholder y en un entorno real usaría APIs de datos on-chain o Web3.py.
+        """
+        print(f"[INFO] Analizando concentración de ballenas para {token_address} en Chain ID {chain_id}...")
+        # Simulación de análisis de concentración
+        top_10_holders_pct = 0.0
+        top_100_holders_pct = 0.0
+        
+        # Aquí se integrarían llamadas a APIs como Etherscan/BscScan o consultas directas con Web3.py
+        # Ejemplo:
+        # from web3 import Web3
+        # w3 = Web3(Web3.HTTPProvider(RPC_URL))
+        # token_contract = w3.eth.contract(address=token_address, abi=TOKEN_ABI)
+        # total_supply = token_contract.functions.totalSupply().call()
+        # # Obtener top holders (requiere API o indexador)
+
+        # Heurísticas simples (ejemplo)
+        if token_address.startswith("0xabc"):
+            top_10_holders_pct = 0.70 # 70% en manos de top 10
+            top_100_holders_pct = 0.90 # 90% en manos de top 100
+        else:
+            top_10_holders_pct = 0.15 # 15% en manos de top 10
+            top_100_holders_pct = 0.40 # 40% en manos de top 100
+
+        concentration_risk = "Bajo"
+        if top_10_holders_pct > 0.5:
+            concentration_risk = "Alto"
+        elif top_10_holders_pct > 0.2:
+            concentration_risk = "Medio"
+
+        return {
+            "token_address": token_address,
+            "top_10_holders_pct": top_10_holders_pct,
+            "top_100_holders_pct": top_100_holders_pct,
+            "concentration_risk": concentration_risk
+        }
 
 
 def main():
@@ -345,16 +523,45 @@ def main():
                 sheets.clear_range('23_ASSETS_RAW!A1:H1000')
                 sheets.write_range('23_ASSETS_RAW!A1', header + rows)
             
-            # 4. Recolectar pools
+            # 4. Recolectar pools (ahora desde Subgraphs)
             pools = collector.fetch_pools_raw()
             if pools:
-                header = [['pool_address', 'chain_id', 'dex_name', 'token0', 'token1', 'fee', 'liq_usd', 'vol_7h_usd', 'vol_24h_usd', 'risk_level']]
+                # Integrar verificación de seguridad y concentración de ballenas para cada pool/token
+                processed_pools = []
+                for p in pools:
+                    # Asumiendo que token0 y token1 son los tokens principales del pool
+                    # Esto es una simplificación, en un caso real se verificarían los contratos de los tokens
+                    safety_token0 = collector.check_contract_safety(p['chain_id'], p['token0_address'] if 'token0_address' in p else '0x0') # Placeholder
+                    safety_token1 = collector.check_contract_safety(p['chain_id'], p['token1_address'] if 'token1_address' in p else '0x0') # Placeholder
+                    whale_concentration_token0 = collector.analyze_whale_concentration(p['chain_id'], p['token0_address'] if 'token0_address' in p else '0x0') # Placeholder
+                    whale_concentration_token1 = collector.analyze_whale_concentration(p['chain_id'], p['token1_address'] if 'token1_address' in p else '0x0') # Placeholder
+
+                    # Actualizar risk_level basado en las verificaciones
+                    # Lógica simplificada: si alguno es alto, el pool es alto riesgo
+                    if safety_token0['risk_level'] == 'Alto' or safety_token1['risk_level'] == 'Alto' or \
+                       whale_concentration_token0['concentration_risk'] == 'Alto' or whale_concentration_token1['concentration_risk'] == 'Alto':
+                        p['risk_level'] = 'Alto'
+                    elif safety_token0['risk_level'] == 'Medio' or safety_token1['risk_level'] == 'Medio' or \
+                         whale_concentration_token0['concentration_risk'] == 'Medio' or whale_concentration_token1['concentration_risk'] == 'Medio':
+                        p['risk_level'] = 'Medio'
+                    else:
+                        p['risk_level'] = 'Bajo'
+                    
+                    # Añadir detalles de seguridad y concentración al pool (o a una hoja separada si es muy detallado)
+                    p['token0_safety_score'] = safety_token0['safety_score']
+                    p['token1_safety_score'] = safety_token1['safety_score']
+                    p['token0_whale_concentration'] = whale_concentration_token0['top_10_holders_pct']
+                    p['token1_whale_concentration'] = whale_concentration_token1['top_10_holders_pct']
+                    processed_pools.append(p)
+
+                header = [['pool_address', 'chain_id', 'dex_name', 'token0', 'token1', 'fee', 'liq_usd', 'vol_7h_usd', 'vol_24h_usd', 'risk_level', 'token0_safety_score', 'token1_safety_score', 'token0_whale_concentration', 'token1_whale_concentration']]
                 rows = [[
                     p['pool_address'], p['chain_id'], p['dex_name'], p['token0'], p['token1'],
-                    p['fee'], p['liq_usd'], p['vol_7h_usd'], p['vol_24h_usd'], p['risk_level']
-                ] for p in pools]
+                    p['fee'], p['liq_usd'], p['vol_7h_usd'], p['vol_24h_usd'], p['risk_level'],
+                    p['token0_safety_score'], p['token1_safety_score'], p['token0_whale_concentration'], p['token1_whale_concentration']
+                ] for p in processed_pools]
                 
-                sheets.clear_range('25_POOLS_RAW!A1:J1000')
+                sheets.clear_range('25_POOLS_RAW!A1:N1000') # Ajustar rango para nuevas columnas
                 sheets.write_range('25_POOLS_RAW!A1', header + rows)
             
             # 5. Actualizar heartbeat
