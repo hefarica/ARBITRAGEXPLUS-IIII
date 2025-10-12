@@ -6,13 +6,13 @@
     "build": "tsc"
   },
   "dependencies": {
+    "dotenv": "^16.4.5",
     "google-auth-library": "^9.14.1",
     "googleapis": "^133.0.0",
-    "dotenv": "^16.4.5"
+    "redis": "^5.8.3"
   },
   "devDependencies": {
-    "typescript": "^5.5.4",
-    "@types/node": "^20.11.30"
+    "@types/node": "^20.11.30",
+    "typescript": "^5.5.4"
   }
 }
-

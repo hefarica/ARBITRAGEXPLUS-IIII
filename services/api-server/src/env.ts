@@ -14,11 +14,22 @@ export const env = {
   GSHEET_RANGE_HOJA5: process.env.GSHEET_RANGE_HOJA5 || "HISTÓRICO!A1:L2000",
   SHEETS_PUSH_INTERVAL_MS: parseInt(process.env.SHEETS_PUSH_INTERVAL_MS || "10000", 10),
 
+  // Redis
+  REDIS_URL: process.env.REDIS_URL || "redis://localhost:6379",
+  REDIS_PASSWORD: process.env.REDIS_PASSWORD || "",
+  REDIS_DATABASE: parseInt(process.env.REDIS_DATABASE || "0", 10),
+  REDIS_CACHE_TTL: parseInt(process.env.REDIS_CACHE_TTL || "300", 10),
+  REDIS_PUBSUB_ENABLED: process.env.REDIS_PUBSUB_ENABLED === "true",
+
   // Performance tuning
   ENABLE_MSGPACK: process.env.ENABLE_MSGPACK === "true",
   ENABLE_UDS: process.env.ENABLE_UDS === "true",
   DB_BATCH_INTERVAL_MS: parseInt(process.env.DB_BATCH_INTERVAL_MS || "300", 10),
-  CACHE_TTL_MS: parseInt(process.env.CACHE_TTL_MS || "5000", 10)
+  CACHE_TTL_MS: parseInt(process.env.CACHE_TTL_MS || "5000", 10),
+
+  // Sentry
+  SENTRY_DSN: process.env.SENTRY_DSN || "",
+  ENVIRONMENT: process.env.ENVIRONMENT || "development"
 };
 
 // Validación básica

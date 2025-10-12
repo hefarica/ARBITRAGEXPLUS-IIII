@@ -21,79 +21,7 @@ const SyncThresholdsSchema = z.object({
   spreadsheetId: z.string()
 });
 
-// Estado simulado de servicios (en producción, esto vendría de Redis o heartbeats reales)
-let servicesStatus = {
-  services: [
-    { name: 'SHEETS', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'GAS', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'BFF', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'REDIS', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'RUST', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'TS_EXEC', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'PYTHON', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 },
-    { name: 'CHAIN', state: 'ACTIVO', lastHeartbeat: new Date().toISOString(), latencyMs: 0 }
-  ]
-};
-
-// Rutas simuladas (en producción, esto vendría de Redis o del motor Rust)
-let routesData = {
-  routes: [
-    {
-      rutaId: 'R1',
-      path: 'ETH → USDC → ETH',
-      hops: 2,
-      chains: ['Ethereum'],
-      dexes: ['UniswapV3', 'SushiSwap'],
-      gapPct: 0.45,
-      roiNetoPct: 0.38,
-      sharpe: 2.1,
-      dgdl: 0.012,
-      fillProbPct: 92,
-      priority: 95,
-      estado: 'ARMADO'
-    },
-    {
-      rutaId: 'R2',
-      path: 'WBNB → BUSD → WBNB',
-      hops: 2,
-      chains: ['BSC'],
-      dexes: ['PancakeSwapV3', 'BiSwap'],
-      gapPct: 0.52,
-      roiNetoPct: 0.44,
-      sharpe: 2.3,
-      dgdl: 0.015,
-      fillProbPct: 88,
-      priority: 92,
-      estado: 'ARMADO'
-    }
-  ]
-};
-
-// Latencias RPC simuladas
-let rpcLatencyData = {
-  items: [
-    { chainId: 1, name: 'Ethereum', provider: 'PublicNode', region: 'ohio', latencyMs: 45, status: 'ACTIVO' },
-    { chainId: 1, name: 'Ethereum', provider: 'LlamaNodes', region: 'virginia', latencyMs: 52, status: 'ACTIVO' },
-    { chainId: 56, name: 'BSC', provider: 'PublicNode', region: 'ohio', latencyMs: 38, status: 'ACTIVO' },
-    { chainId: 137, name: 'Polygon', provider: 'PublicNode', region: 'saopaulo', latencyMs: 68, status: 'ACTIVO' }
-  ]
-};
-
-// Alertas simuladas
-let alertsData = {
-  alerts: [
-    { ts: new Date().toISOString(), severity: 'Medio', source: 'PYTH', message: 'Staleness detectado en ETH/USD', action: 'Revisar feed' },
-    { ts: new Date().toISOString(), severity: 'Bajo', source: 'RPC', message: 'Latencia elevada en Polygon', action: 'Cambiar a backup RPC' }
-  ]
-};
-
-// Logs simulados
-let logsData = {
-  logs: [
-    { id: 'L1', level: 'INFO', message: 'Ejecución exitosa de ruta R1', service: 'TS_EXEC', timestamp: new Date().toISOString() },
-    { id: 'L2', level: 'WARN', message: 'Slippage alto detectado en ruta R2', service: 'TS_EXEC', timestamp: new Date().toISOString() }
-  ]
-};
+import { getRedis } from "../redis.js";
 
 export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
   
@@ -192,13 +120,15 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
   }, async (request, reply) => {
-    // Actualizar heartbeat del BFF
-    const bffService = servicesStatus.services.find(s => s.name === 'BFF');
-    if (bffService) {
-      bffService.lastHeartbeat = new Date().toISOString();
-    }
+    const redis = await getRedis();
     
-    return servicesStatus;
+    // Actualizar heartbeat del BFF
+    await redis.setHeartbeat('BFF');
+    
+    // Obtener estado de todos los servicios
+    const services = await redis.getAllServicesStatus();
+    
+    return { services };
   });
 
   // GET /routes/live - Rutas armadas
@@ -207,16 +137,16 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       response: {
         200: z.object({
           routes: z.array(z.object({
-            rutaId: z.string(),
+            route_id: z.string(),
             path: z.string(),
             hops: z.number(),
             chains: z.array(z.string()),
             dexes: z.array(z.string()),
-            gapPct: z.number(),
-            roiNetoPct: z.number(),
+            gap_pct: z.number(),
+            roi_neto_pct: z.number(),
             sharpe: z.number(),
             dgdl: z.number(),
-            fillProbPct: z.number(),
+            fill_prob_pct: z.number(),
             priority: z.number(),
             estado: z.string()
           }))
@@ -224,7 +154,9 @@ export const sheetsRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
   }, async (request, reply) => {
-    return routesData;
+    const redis = await getRedis();
+    const routes = await redis.getRoutes();
+    return { routes };
   });
 
   // GET /rpc/latency - Latencias RPC
