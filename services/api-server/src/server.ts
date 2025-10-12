@@ -7,6 +7,7 @@ import { evalRoutes } from "./routes/evals.js";
 import { configRoutes } from "./routes/config.js";
 import { execRoutes } from "./routes/exec.js";
 import { sseRoutes } from "./sse.js";
+import { sheetsRoutes } from "./routes/sheets.js";
 import { env } from "./env.js";
 import { httpRequestCounter, httpRequestDurationSeconds, register } from "./metrics.js";
 
@@ -99,6 +100,7 @@ export async function buildServer() {
   await app.register(configRoutes);
   await app.register(execRoutes);
   await app.register(sseRoutes);
+  await app.register(sheetsRoutes);
 
   // Root endpoint
   app.get("/", async () => ({
