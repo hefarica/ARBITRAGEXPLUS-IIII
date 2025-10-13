@@ -1,65 +1,59 @@
-name: MANU Fly Ops
+name: MANU Fly Ops (guard / optional deploy)
 
 on:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      run_deploy:
+        description: "Ejecutar deploy a Fly.io después de los guardias"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  deployments: write
+
+env:
+  NODE_VERSION: "20"
+  API_PATH: services/api-server
+  FLY_APP: arbitragexplus-api
+  HEALTH_PATH: /health
 
 jobs:
-  sanity:
+  guard:
+    name: Repo guard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Install deps
-        run: npm ci || npm install
-      - name: Scan dead paths
-        run: node SCRIPTS/scan-dead-paths.js || true
-      - name: Validate package scripts
-        run: node SCRIPTS/validate-package-scripts.js
-      - name: Validate tsconfig
-        run: node SCRIPTS/validate-tsconfig.js || true
-      - name: Validate server listen
-        run: node SCRIPTS/validate-index-listen.js || true
-      - name: Check fly config
-        run: node SCRIPTS/check_fly_config.js
+          node-version: ${{ env.NODE_VERSION }}
 
-  build:
-    needs: sanity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm ci || npm install
-      - run: npm run build || echo "no build"
-      - run: node SCRIPTS/changed-files.js > changed-files.txt || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: build-logs
-          path: |
-            changed-files.txt
-            fly.toml
-            package.json
+      - name: Verify structure
+        run: |
+          node SCRIPTS/verify-structure.js
+          node SCRIPTS/scan-dead-paths.js
+          node SCRIPTS/check_fly_config.js || true
+          node SCRIPTS/validate-package-scripts.js "${{ env.API_PATH }}" || true
+          node SCRIPTS/validate-tsconfig.js "${{ env.API_PATH }}/tsconfig.json" || true
+          node SCRIPTS/validate-index-listen.js "${{ env.API_PATH }}/src/index.ts" || true
 
   deploy:
-    needs: build
+    if: ${{ inputs.run_deploy }}
+    name: Deploy (manual)
     runs-on: ubuntu-latest
+    needs: guard
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@v1
-      - name: Deploy to Fly.io
+      - name: Deploy
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --remote-only --detach
+        run: |
+          test -n "$FLY_API_TOKEN" || (echo "::error::Falta secret FLY_API_TOKEN"; exit 1)
+          flyctl deploy --remote-only --app "${{ env.FLY_APP }}" --config "./fly.toml"
       - name: Health check
         run: |
-          APP=${{ vars.FLY_APP_NAME || 'arbitragexplus-api' }}
-          for i in {1..30}; do
-            curl -fsS https://$APP.fly.dev/health && exit 0 || true
-            sleep 5
-          done
-          echo "Health endpoint failed"; exit 1
+          URL="https://${{ env.FLY_APP }}.fly.dev${{ env.HEALTH_PATH }}"
+          curl -fsS "$URL" | tee resp.json
+          grep -q '"status":"ok"' resp.json

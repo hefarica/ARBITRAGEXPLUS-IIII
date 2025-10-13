@@ -1,38 +1,153 @@
-name: MANU Pipeline
+name: MANU Pipeline (sanity → build → deploy)
+
 on:
   push:
-    branches: ["main"]
+    branches: [ "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  deployments: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+  # cambia si tu API no está en services/api-server
+  API_PATH: services/api-server
+  FLY_APP: arbitragexplus-api
+  HEALTH_PATH: /health
+
 jobs:
   sanity:
+    name: Sanity / guard
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-    - run: node SCRIPTS/verify-structure.js
-    - run: node SCRIPTS/check_fly_config.js
-    - run: node SCRIPTS/changed-files.js
-    - uses: actions/upload-artifact@v4
-      with:
-        name: manu-sanity
-        path: changed-files.txt
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Print changed files
+        run: |
+          if [ -f SCRIPTS/changed-files.js ]; then
+            node SCRIPTS/changed-files.js || true
+          else
+            echo "::warning::SCRIPTS/changed-files.js no existe; omitiendo resumen"
+          fi
+
+      - name: Verify repo structure
+        run: |
+          if [ -f SCRIPTS/verify-structure.js ]; then
+            node SCRIPTS/verify-structure.js
+          else
+            echo "::error::Falta SCRIPTS/verify-structure.js"; exit 1
+          fi
+
+      - name: Scan dead imports
+        run: |
+          if [ -f SCRIPTS/scan-dead-paths.js ]; then
+            node SCRIPTS/scan-dead-paths.js
+          else
+            echo "::error::Falta SCRIPTS/scan-dead-paths.js"; exit 1
+          fi
+
+      - name: Check fly.toml
+        run: |
+          if [ -f SCRIPTS/check_fly_config.js ]; then
+            node SCRIPTS/check_fly_config.js
+          else
+            echo "::warning::SCRIPTS/check_fly_config.js no existe; omitiendo"
+          fi
+
+      - name: Validate package scripts
+        run: |
+          if [ -f SCRIPTS/validate-package-scripts.js ]; then
+            node SCRIPTS/validate-package-scripts.js "${{ env.API_PATH }}"
+          else
+            echo "::warning::SCRIPTS/validate-package-scripts.js no existe; omitiendo"
+          fi
+
+      - name: Validate tsconfig
+        run: |
+          if [ -f SCRIPTS/validate-tsconfig.js ]; then
+            node SCRIPTS/validate-tsconfig.js "${{ env.API_PATH }}/tsconfig.json"
+          else
+            echo "::warning::SCRIPTS/validate-tsconfig.js no existe; omitiendo"
+          fi
+
+      - name: Validate index listen
+        run: |
+          if [ -f SCRIPTS/validate-index-listen.js ]; then
+            node SCRIPTS/validate-index-listen.js "${{ env.API_PATH }}/src/index.ts"
+          else
+            echo "::warning::SCRIPTS/validate-index-listen.js no existe; omitiendo"
+          fi
+
   build:
-    needs: sanity
+    name: Build API
     runs-on: ubuntu-latest
+    needs: [sanity]
+    defaults:
+      run:
+        working-directory: ${{ env.API_PATH }}
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-    - run: cd services/api-server && npm ci && npm run build
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            ${{ env.API_PATH }}/package-lock.json
+            package-lock.json
+
+      - name: Install
+        run: npm ci || npm install
+
+      - name: TypeScript build
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/index.js || (echo "::error::No se generó dist/index.js"; exit 1)
+
   deploy:
-    needs: build
+    name: Deploy to Fly.io
     runs-on: ubuntu-latest
+    needs: [build]
+    if: github.ref == 'refs/heads/main'
     steps:
-    - uses: actions/checkout@v4
-    - uses: superfly/flyctl-actions/setup-flyctl@v1
-    - env:
-        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      run: flyctl deploy --remote-only
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@v1
+
+      - name: Deploy
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          test -n "$FLY_API_TOKEN" || (echo "::error::Falta secret FLY_API_TOKEN"; exit 1)
+          flyctl deploy --remote-only --app "${{ env.FLY_APP }}" --config "./fly.toml"
+
+      - name: Health check
+        run: |
+          URL="https://${{ env.FLY_APP }}.fly.dev${{ env.HEALTH_PATH }}"
+          echo "Probing $URL"
+          for i in $(seq 1 12); do
+            code=$(curl -sS -o resp.json -w "%{http_code}" "$URL" || echo 000)
+            if [ "$code" = "200" ] && grep -q '"status":"ok"' resp.json; then
+              echo "Health OK"; cat resp.json; exit 0
+            fi
+            echo "Attempt $i failed (code=$code). Retrying..."; sleep 5
+          done
+          echo "::error::Healthcheck failed"; cat resp.json || true; exit 1
