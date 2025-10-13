@@ -37,6 +37,8 @@ jobs:
     needs: guard
     if: ${{ inputs.run_deploy == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +46,6 @@ jobs:
       - name: Install flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl deploy --remote-only --app ${{ env.FLY_APP }} --strategy immediate
+
