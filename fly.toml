@@ -1,21 +1,22 @@
-# fly.toml
 app = "arbitragexplus-api"
-primary_region = "ord"
 
 [build]
-  builder = "heroku/buildpacks:20"
+  timeout = 1800
+  builder = "heroku/buildpacks/nodejs:22"
+  build-arg = {"NODE_ENV" = "production"}
 
 [env]
-  PORT = "8080"
+  NODE_ENV = "production"
 
 [[services]]
-  protocol = "tcp"
   internal_port = 8080
-  processes = ["app"]
+  protocol = "tcp"
+
   [[services.ports]]
     port = 80
     handlers = ["http"]
+
   [[services.ports]]
     port = 443
-    handlers = ["tls", "http"]
+    handlers = ["http", "tls"]
 
