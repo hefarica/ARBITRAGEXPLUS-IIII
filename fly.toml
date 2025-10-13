@@ -1,5 +1,4 @@
-[app]
-name = "arbitragexplus-api"
+app = "arbitragexplus-api"
 primary_region = "scl"
 
 [build]
