@@ -46,7 +46,7 @@ jobs:
       - name: Install flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
         with:
-          version: 0.3.194 # Specify a known working version
+          version: 0.3.194 # Specified version for stability
       - name: Debug FLY_API_TOKEN
         run: echo "FLY_API_TOKEN is set: ${#FLY_API_TOKEN} characters long"
       - name: Deploy
