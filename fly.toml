@@ -1,28 +1,20 @@
 app = "arbitragexplus-api"
-primary_region = "scl"
 
 [build]
-builder = "paketobuildpacks/builder-jammy-base"
+  builder = "heroku/buildpacks:20"
+  timeout = 1800
 
 [env]
-PORT = "8080"
+  NODE_ENV = "production"
 
-[http_service]
-internal_port = 8080
-force_https = true
-auto_stop_machines = true
-auto_start_machines = true
-min_machines_running = 0
-processes = ["app"]
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
 
-[[vm]]
-memory = "256mb"
-cpu_kind = "shared"
-cpu_count = 1
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
 
-[deploy]
-release_command = "cd services/api-server && npm ci && npm run build"
-
-[[processes]]
-app = "cd services/api-server && npm start"
-
+  [[services.ports]]
+    port = 443
+    handlers = ["http", "tls"]
