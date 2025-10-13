@@ -1,30 +1,21 @@
-#!/usr/bin/env node
+/**
+ * Verifica que existan los paths críticos definidos en expected-structure.json
+ * Falla con código distinto de 0 si falta algo.
+ */
 const fs = require('fs');
 const path = require('path');
 
-const cfgPath = path.join('SCRIPTS', 'expected-structure.json');
-if (!fs.existsSync(cfgPath)) {
-  console.error(`❌ No existe ${cfgPath}`);
-  process.exit(2);
-}
-const spec = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+function fail(msg) { console.error('[CRIT]', msg); process.exit(1); }
 
-let ok = true;
-for (const req of spec.required) {
-  if (!fs.existsSync(req)) {
-    console.error(`❌ FALTA: ${req}`);
-    ok = false;
-  } else {
-    console.log(`✅ OK: ${req}`);
-  }
-}
-for (const opt of spec.optional || []) {
-  if (fs.existsSync(opt)) {
-    console.log(`ℹ️  Optional presente: ${opt}`);
-  }
-}
-if (!ok) {
-  console.error("❌ Estructura incompleta. Abortando.");
-  process.exit(1);
-}
-console.log("✅ Estructura válida");
+const cfgPath = path.resolve(process.cwd(), 'SCRIPTS/expected-structure.json');
+if (!fs.existsSync(cfgPath)) fail('Falta SCRIPTS/expected-structure.json');
+
+const expected = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+const missing = [];
+(expected.requiredPaths || []).forEach(p => {
+  const full = path.resolve(process.cwd(), p);
+  if (!fs.existsSync(full)) missing.push(p);
+});
+
+if (missing.length) fail('FALTAN paths críticos:\n - ' + missing.join('\n - '));
+console.log('[OK] verify-structure: estructura mínima presente');

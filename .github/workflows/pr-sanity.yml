@@ -1,0 +1,28 @@
+name: PR Sanity
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Sanity checks
+        run: |
+          node SCRIPTS/verify-structure.js || exit 1
+          node SCRIPTS/check_fly_config.js || exit 1
+          node SCRIPTS/validate-tsconfig.js || exit 1
+          node SCRIPTS/validate-package-scripts.js || exit 1
+          node SCRIPTS/validate-index-listen.js || exit 1
+          node SCRIPTS/scan-dead-paths.js || exit 1
+      - name: Changed files
+        run: |
+          node SCRIPTS/changed-files.js > changed-files.txt || true
+      - name: Upload artifact (changed files)
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed-files
+          path: changed-files.txt

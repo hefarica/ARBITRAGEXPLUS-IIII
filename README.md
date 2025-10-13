@@ -1,22 +1,25 @@
-# MANU Fly Ops Suite
-**Fecha:** 2025-10-13
+# MANU Fly Ops Suite (v3)
 
-Este paquete da autonomía total a **MANU.IA** para desplegar y operar el backend en **Fly.io** con CI/CD (GitHub Actions),
-sanity checks estrictos, trazabilidad de cambios y plantillas listas (Apps Script y Load Balancer opcional).
+Kit operativo para **MANU.IA**: verificación, CI/CD y despliegue en **Fly.io** para el monorepo `ARBITRAGEXPLUS-IIII`.
 
-## Contenido
-- `.github/workflows/manu-fly-ops.yml` – pipeline CI/CD multi-región (TYO/FRA) + LB opcional.
-- `SCRIPTS/*.js` – verificaciones automáticas (estructura, fly.toml, tsconfig, index listen, imports huérfanos, diff de cambios).
-- `templates/` – `fly.toml`, Apps Script `Code.gs`, LB Fastify, etc.
-- `MANU_RUNBOOK.md` – pasos operativos con gates y criterios de cierre (DoD).
-- `CHECKLIST.md` – lista de control para cada commit y release.
-- `DoD.md` – Definition of Done verificable por MANU.
-- `ALERTAS.md` – política de alertas, fallos y recuperación.
+## Qué hay aquí
+- `.github/workflows/manu-fly-ops.yml` — Pipeline CI/CD (sanity → build → deploy → smoke).
+- `SCRIPTS/` — Validadores y herramientas de trazabilidad (sin dependencias externas).
+- `templates/` — `fly.toml` de referencia (monorepo), load balancer mínimo y Apps Script.
+- `MANU_PROMPT.md`, `CHECKLIST_MASTER.md`, `DoD.md`, `ALERTS_POLICY.md`, `RUNBOOK_FLY.md` — Operación y criterios de cierre.
+- `LookerStudio_Guide.md` — Mini manual para 11_DASH_EXPORT.
+
+> **Principio:** “No marcar terminado hasta cumplir DoD y smoke tests en Fly.io”.
+
+## Requisitos mínimos
+- Repositorio con estructura **monorepo** (api en `services/api-server`).
+- En GitHub → Secrets de Actions:
+  - `FLY_API_TOKEN` (obligatorio para deploy).
+  - `FLY_APP_TYO` (p. ej. `arbitragexplus-iiii`). Opcional: `FLY_APP_FRA`, `FLY_APP_LB`.
 
 ## Uso rápido
-1. Copiar los archivos a tu monorepo (o mantenerlos en una rama de utilidades).
-2. Configurar los **secrets** en GitHub: `FLY_API_TOKEN`, `FLY_APP_TYO`, `FLY_APP_FRA`, `FLY_APP_LB`.
-3. Push a `main`. MANU ejecuta sanity → build → deploy → health checks.
-4. Ver reportes de cambios en artefactos del pipeline (`changed-files.txt`).
-
-> **Nota**: El pipeline falla si hay rutas inexistentes, `fly.toml` incompleto o build TypeScript roto.
+1. Sube todo este paquete a tu repo (raíz).
+2. Ajusta `templates/fly.toml` y cópialo a la raíz como `fly.toml` si no lo tienes.
+3. `git add -A && git commit -m "chore: integrate MANU Fly Ops Suite" && git push`.
+4. Verifica el workflow **Actions → manu-fly-ops** (sanity debe ser verde).
+5. Cuando `deploy-*` sea verde, visita: `https://<FLY_APP_TYO>.fly.dev/health`.

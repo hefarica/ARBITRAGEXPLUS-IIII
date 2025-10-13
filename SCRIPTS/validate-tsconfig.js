@@ -1,20 +1,17 @@
-#!/usr/bin/env node
+/**
+ * Verifica tsconfig en services/api-server/ con rootDir/src y outDir/dist
+ */
 const fs = require('fs');
+const path = require('path');
 
-const p = 'services/api-server/tsconfig.json';
-if (!fs.existsSync(p)) {
-  console.error(`❌ No existe ${p}`);
-  process.exit(1);
-}
-const cfg = JSON.parse(fs.readFileSync(p, 'utf-8'));
-const co = cfg.compilerOptions || {};
+function fail(msg) { console.error('[CRIT]', msg); process.exit(1); }
 
-if (co.outDir !== './dist') {
-  console.error('❌ tsconfig: "outDir" debe ser "./dist"');
-  process.exit(1);
-}
-if (co.rootDir !== './src') {
-  console.error('❌ tsconfig: "rootDir" debe ser "./src"');
-  process.exit(1);
-}
-console.log('✅ tsconfig.json válido');
+const tsPath = path.resolve(process.cwd(), 'services/api-server/tsconfig.json');
+if (!fs.existsSync(tsPath)) fail('No existe services/api-server/tsconfig.json');
+
+const ts = JSON.parse(fs.readFileSync(tsPath, 'utf8'));
+const co = ts.compilerOptions || {};
+if (co.rootDir !== './src') fail('tsconfig: rootDir debe ser "./src"');
+if (co.outDir !== './dist') fail('tsconfig: outDir debe ser "./dist"');
+
+console.log('[OK] validate-tsconfig: rootDir=%s, outDir=%s', co.rootDir, co.outDir);

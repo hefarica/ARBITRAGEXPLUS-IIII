@@ -1,127 +1,101 @@
-name: MANU Fly Ops Pipeline
+name: MANU Fly Ops
 
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"  # sanity diario (05:00 UTC)
 
 jobs:
   sanity:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
+      - uses: actions/checkout@v4
+      - name: Node setup
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Sanity – estructura
+          node-version: "20"
+      - name: Verify structure
         run: node SCRIPTS/verify-structure.js
-
-      - name: Sanity – fly.toml básico
+      - name: Validate fly.toml
         run: node SCRIPTS/check_fly_config.js
-
-      - name: Sanity – tsconfig
+      - name: Validate tsconfig
         run: node SCRIPTS/validate-tsconfig.js
-
-      - name: Sanity – package scripts
+      - name: Validate package scripts
         run: node SCRIPTS/validate-package-scripts.js
-
-      - name: Sanity – listen index
+      - name: Validate index listen
         run: node SCRIPTS/validate-index-listen.js
-
-      - name: Sanity – imports/paths huérfanos
+      - name: Scan dead paths
         run: node SCRIPTS/scan-dead-paths.js
-
-      - name: Diff de cambios
+      - name: Trace changes
         run: node SCRIPTS/changed-files.js
-
-      - name: Subir artefacto (changed-files.txt)
+      - name: Upload trace
         uses: actions/upload-artifact@v4
         with:
           name: changed-files
           path: changed-files.txt
 
   build:
+    needs: sanity
     runs-on: ubuntu-latest
-    needs: [sanity]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Instalar deps servicio
+          node-version: "20"
+      - name: Install & build api-server
+        working-directory: services/api-server
         run: |
-          if [ -f services/api-server/package.json ]; then
-            npm --prefix services/api-server ci
-            npm --prefix services/api-server run build
-          else
-            echo "No package.json en services/api-server; build saltado"
-          fi
+          npm ci
+          npm run build
 
   deploy-tyo:
+    needs: build
     runs-on: ubuntu-latest
-    needs: [build]
     if: ${{ secrets.FLY_API_TOKEN != '' && secrets.FLY_APP_TYO != '' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@v1
-
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy Tokyo
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          FLY_APP_NAME: ${{ secrets.FLY_APP_TYO }}
         run: |
-          flyctl apps list >/dev/null 2>&1
-          flyctl deploy --remote-only --app "$FLY_APP_NAME"
+          flyctl deploy --remote-only --app ${{ secrets.FLY_APP_TYO }}
+      - name: Smoke test /health (TYO)
+        run: |
+          curl -fsS https://${{ secrets.FLY_APP_TYO }}.fly.dev/health | jq .status | grep -q '"ok"'
 
   deploy-fra:
+    needs: build
     runs-on: ubuntu-latest
-    needs: [build]
     if: ${{ secrets.FLY_API_TOKEN != '' && secrets.FLY_APP_FRA != '' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@v1
-
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy Frankfurt
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          FLY_APP_NAME: ${{ secrets.FLY_APP_FRA }}
         run: |
-          flyctl apps list >/dev/null 2>&1
-          flyctl deploy --remote-only --app "$FLY_APP_NAME"
+          flyctl deploy --remote-only --app ${{ secrets.FLY_APP_FRA }}
+      - name: Smoke test /health (FRA)
+        run: |
+          curl -fsS https://${{ secrets.FLY_APP_FRA }}.fly.dev/health | jq .status | grep -q '"ok"'
 
   deploy-lb:
+    needs: build
     runs-on: ubuntu-latest
-    needs: [build]
     if: ${{ secrets.FLY_API_TOKEN != '' && secrets.FLY_APP_LB != '' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@v1
-
-      - name: Deploy LB
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy Load Balancer app
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          FLY_APP_NAME: ${{ secrets.FLY_APP_LB }}
+        working-directory: templates/load-balancer
         run: |
-          if [ -f load-balancer/fly.toml ]; then
-            cd load-balancer
-            flyctl deploy --remote-only --app "$FLY_APP_NAME"
-          else
-            echo "No existe load-balancer/fly.toml; skipping LB"
-          fi
+          npm ci || npm install
+          flyctl deploy --remote-only --app ${{ secrets.FLY_APP_LB }}
+      - name: Smoke test LB /
+        run: |
+          curl -fsS https://${{ secrets.FLY_APP_LB }}.fly.dev/ | jq .message | grep -q 'ArbitrageX LB alive'

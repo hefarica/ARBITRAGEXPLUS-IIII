@@ -1,40 +1,36 @@
 name: BFF CI
 on:
   push:
-    branches: [ main, master ]
     paths:
       - 'services/bff/**'
       - '.github/workflows/bff-ci.yml'
   pull_request:
-    branches: [ main, master ]
     paths:
       - 'services/bff/**'
       - '.github/workflows/bff-ci.yml'
-permissions:
-  contents: read
-concurrency:
-  group: bff-ci-${{ github.ref }}
-  cancel-in-progress: true
+
 jobs:
   build:
+    if: ${{ hashFiles('services/bff/package.json') != '' }}
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/bff
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
-      - name: Enable Corepack (pnpm)
-        run: corepack enable
-      - name: Install deps (pnpm fallback to npm)
+          node-version: 20
+      - name: Prep pnpm
         run: |
-          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile;           elif [ -f package-lock.json ]; then npm ci;           else npm install; fi
+          corepack enable
+          corepack prepare pnpm@latest --activate
+      - name: Install
+        working-directory: services/bff
+        run: pnpm install --frozen-lockfile || npm ci
       - name: Lint (if present)
-        run: npm run lint --if-present || true
-      - name: Build (if present)
-        run: npm run build --if-present || true
+        working-directory: services/bff
+        run: pnpm run lint --if-present || npm run lint --if-present
+      - name: Build
+        working-directory: services/bff
+        run: pnpm run build --if-present || npm run build --if-present
+      - name: Test (if present)
+        working-directory: services/bff
+        run: pnpm test --if-present || npm test --if-present

@@ -1,34 +1,25 @@
-name: Build Rust Solver
+name: rust-solver-ci
 on:
   push:
-    branches: [ main, master ]
     paths:
       - 'rust-solver/**'
       - '.github/workflows/rust-solver-ci.yml'
   pull_request:
-    branches: [ main, master ]
     paths:
       - 'rust-solver/**'
       - '.github/workflows/rust-solver-ci.yml'
-permissions:
-  contents: read
-concurrency:
-  group: rust-solver-ci-${{ github.ref }}
-  cancel-in-progress: true
+
 jobs:
   build:
     if: ${{ hashFiles('rust-solver/Cargo.toml') != '' }}
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: rust-solver
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cache
-        uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - name: Build
-        run: cargo build --locked --verbose
-      - name: Tests (build only)
-        run: cargo test --locked --no-run || true
+        working-directory: rust-solver
+        run: cargo build --locked --all-features
+      - name: Test
+        working-directory: rust-solver
+        run: cargo test --locked --all-features

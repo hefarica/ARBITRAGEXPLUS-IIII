@@ -1,46 +1,59 @@
-#!/usr/bin/env node
+/**
+ * Escanea imports/require relativos y verifica que los archivos existan.
+ * Soporta .ts/.tsx/.js con resolución básica e index.*
+ */
 const fs = require('fs');
 const path = require('path');
 
-const exts = new Set(['.js','.ts','.tsx','.jsx','.json','.yml','.yaml']);
-const ROOT = process.cwd();
-const missing = [];
+function fail(msg) { console.error('[CRIT]', msg); process.exit(1); }
 
-function walk(dir) {
-  for (const f of fs.readdirSync(dir)) {
-    const p = path.join(dir, f);
-    const st = fs.statSync(p);
-    if (st.isDirectory()) {
-      if (['.git','node_modules','.github','.next','dist','build'].includes(f)) continue;
-      walk(p);
-    } else {
-      const ext = path.extname(p);
-      if (exts.has(ext)) scanFile(p);
-    }
+function listFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listFiles(p));
+    else if (/\.(ts|tsx|js)$/.test(entry.name)) out.push(p);
   }
+  return out;
 }
 
-function scanFile(p) {
-  const txt = fs.readFileSync(p, 'utf-8');
-  const regex = /(import|require)\s*(?:.*?from)?\s*['"](\.\/[^'"]+|..\/[^'"]+)['"]/g;
+function resolveImport(baseFile, rel) {
+  const baseDir = path.dirname(baseFile);
+  const target = path.resolve(baseDir, rel);
+  const candidates = [
+    target,
+    target + '.ts',
+    target + '.tsx',
+    target + '.js',
+    path.join(target, 'index.ts'),
+    path.join(target, 'index.tsx'),
+    path.join(target, 'index.js'),
+  ];
+  return candidates.find(fs.existsSync);
+}
+
+const projectRoot = process.cwd();
+const srcRoot = path.resolve(projectRoot, 'services/api-server/src');
+if (!fs.existsSync(srcRoot)) fail('No existe services/api-server/src');
+
+const files = listFiles(srcRoot);
+let dead = [];
+const importRe = /(?:import\s+.*?from\s+['"](.+?)['"]|require\(\s*['"](.+?)['"]\s*\))/g;
+
+for (const f of files) {
+  const txt = fs.readFileSync(f, 'utf8');
   let m;
-  while ((m = regex.exec(txt))) {
-    const rel = m[2];
-    let target = path.resolve(path.dirname(p), rel);
-    // try with common extensions
-    const candidates = [target, target+'.ts', target+'.js', target+'.tsx', target+'.jsx', path.join(target,'index.ts'), path.join(target,'index.js')];
-    const found = candidates.some(c => fs.existsSync(c));
-    if (!found) {
-      missing.push({ file:p, ref:rel });
-    }
+  while ((m = importRe.exec(txt))) {
+    const rel = m[1] || m[2];
+    if (!rel || !rel.startsWith('.')) continue; // solo relativos
+    const resolved = resolveImport(f, rel);
+    if (!resolved) dead.push({ file: f, import: rel });
   }
 }
 
-walk(ROOT);
-if (missing.length) {
-  console.error('❌ Rutas referenciadas que no existen:');
-  for (const m of missing) console.error(`  - ${m.file} -> ${m.ref}`);
+if (dead.length) {
+  console.error('[CRIT] Imports/rutas inexistentes:');
+  dead.forEach(d => console.error(' -', d.file, '→', d.import));
   process.exit(1);
-} else {
-  console.log('✅ No se encontraron imports/paths rotos');
 }
+console.log('[OK] scan-dead-paths: sin imports relativos rotos');

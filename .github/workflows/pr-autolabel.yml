@@ -1,0 +1,19 @@
+name: PR Autolabel
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+jobs:
+  autolabel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set labels by title
+        uses: actions-ecosystem/action-add-labels@v1
+        with:
+          labels: |
+            type:bug
+            type:feature
+            ops
+            release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

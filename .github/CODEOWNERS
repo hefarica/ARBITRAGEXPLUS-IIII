@@ -1,0 +1,5 @@
+# Ajusta los propietarios según tu organización
+* @hefarica
+.github/* @hefarica
+SCRIPTS/* @hefarica
+services/api-server/* @hefarica

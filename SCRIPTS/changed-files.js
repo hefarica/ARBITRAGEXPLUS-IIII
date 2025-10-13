@@ -1,28 +1,23 @@
-#!/usr/bin/env node
+/**
+ * Registra los archivos cambiados en el último push
+ */
 const { execSync } = require('child_process');
 const fs = require('fs');
+const path = require('path');
 
-function safe(cmd) {
-  try { return execSync(cmd, { encoding: 'utf-8' }).trim(); }
-  catch (e) { return ''; }
-}
-
-let base = process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : '';
-if (!base) {
-  // fallback: previous commit
-  base = 'HEAD^';
-}
-const head = 'HEAD';
-
-let diff = '';
 try {
-  diff = execSync(`git diff --name-status ${base} ${head}`, { encoding: 'utf-8' });
-} catch (e) {
-  diff = execSync(`git diff --name-status`, { encoding: 'utf-8' });
+  let out = '';
+  try {
+    out = execSync('git diff --name-status HEAD~1..HEAD', { encoding: 'utf8' });
+  } catch (_) {
+    // fallback para primer commit en branch
+    out = execSync('git ls-files', { encoding: 'utf8' });
+  }
+  const stamp = new Date().toISOString();
+  const body = `# Changed files\n\nTimestamp: ${stamp}\n\n` + out;
+  fs.writeFileSync(path.resolve(process.cwd(), 'changed-files.txt'), body, 'utf8');
+  console.log('[OK] changed-files: listado generado');
+} catch (err) {
+  console.error('[WARN] changed-files: no se pudo generar listado:', String(err));
+  process.exit(0); // no crítico
 }
-
-if (!diff) diff = '(no hay cambios detectados)';
-
-fs.writeFileSync('changed-files.txt', diff, 'utf-8');
-console.log('✅ changed-files.txt generado');
-console.log(diff);

@@ -1,12 +1,7 @@
 {
-  "required": [
+  "requiredPaths": [
     "fly.toml",
     "services/api-server/src/index.ts",
     "services/api-server/tsconfig.json"
-  ],
-  "optional": [
-    "package.json",
-    ".github/workflows",
-    "SCRIPTS"
   ]
 }

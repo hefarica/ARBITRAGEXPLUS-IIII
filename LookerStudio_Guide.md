@@ -1,8 +1,6 @@
 # Guía rápida – Looker Studio con 11_DASH_EXPORT
 
-1) En tu backend, expón un endpoint `/dash/export` que devuelva JSON con métricas agregadas.
-2) En Google Sheets, crea hoja **11_DASH_EXPORT** con cabeceras claras.
-3) Conecta Looker Studio:
-   - Fuente: Google Sheets → selecciona tu documento → hoja `11_DASH_EXPORT`.
-   - Crea gráficos de series temporales por fecha/hora, ROI, volumen, oportunidades.
-4) Publica el informe y comparte solo lectura con tu equipo.
+1. En Sheets, agrega una hoja `11_DASH_EXPORT` con columnas limpias (cabeceras en A1, sin celdas fusionadas).
+2. Publica la hoja o conéctala con la fuente "Google Sheets" en Looker Studio.
+3. Evita formato condicional excesivo; úsalo en el dashboard de Looker, no en Sheets.
+4. Usa campos calculados en Looker para KPIs y segmentaciones (no satures la hoja).
