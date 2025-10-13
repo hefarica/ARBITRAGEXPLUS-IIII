@@ -1,4 +1,22 @@
-const fs=require('fs');
-if(!fs.existsSync('fly.toml')){console.error('❌ Falta fly.toml');process.exit(1);}const s=fs.readFileSync('fly.toml','utf8');
-for(const k of ['internal_port','processes','app = "arbitragexplus-iiii"']){ if(!s.includes(k)){ console.error('❌ fly.toml incompleto: '+k); process.exit(1);} }
-console.log('✅ fly.toml OK (básico)');
+#!/usr/bin/env node
+const fs = require('fs');
+
+const p = 'fly.toml';
+if (!fs.existsSync(p)) {
+  console.error('❌ No existe fly.toml en la raíz');
+  process.exit(1);
+}
+const t = fs.readFileSync(p, 'utf-8');
+
+function has(re, msg) {
+  if (!re.test(t)) {
+    console.error(`❌ fly.toml inválido: falta ${msg}`);
+    process.exit(1);
+  }
+}
+
+has(/^\s*app\s*=\s*".+?"\s*$/m, 'app="<nombre>"');
+has(/\[http_service\]/m, '[http_service]');
+has(/internal_port\s*=\s*3000/m, 'http_service.internal_port=3000');
+
+console.log('✅ fly.toml con claves mínimas OK');

@@ -1,6 +1,11 @@
 # AXP Full Implementation Checklist (500+ tareas)
 
-- [ ] **T0001** (P2) — SHEETS — SHEETS: tarea #1
+- [x] **T0001** (P2) — SHEETS — SHEETS: Integración del MANU_FLY_OPS_SUITE y configuración para Fly.io.
+- [x] **T0002** (P0) — SHEETS — SHEETS: Actualización de `Code.gs` con Webhook y menú mínimo.
+- [ ] **T0003** (P1) — SHEETS — SHEETS: Configuración de `FLY_API_TOKEN` en GitHub Secrets.
+- [ ] **T0004** (P2) — SHEETS — SHEETS: Despliegue del backend en Fly.io.
+- [ ] **T0005** (P0) — SHEETS — SHEETS: Verificación del endpoint `/health` en Fly.io.
+- [ ] **T0006** (P0) — SHEETS — SHEETS: Obtención de `BACKEND_URL` y `API_KEY` de Fly.io.
 - [ ] **T0002** (P0) — SHEETS — SHEETS: tarea #2
 - [ ] **T0003** (P1) — SHEETS — SHEETS: tarea #3
 - [ ] **T0004** (P2) — SHEETS — SHEETS: tarea #4

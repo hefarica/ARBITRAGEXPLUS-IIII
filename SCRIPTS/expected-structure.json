@@ -1,12 +1,12 @@
 {
-  "mustExist": [
-    "services/api-server/src",
-    "services/api-server/src/index.ts",
-    "services/api-server/tsconfig.json",
+  "required": [
     "fly.toml",
-    ".github/workflows"
+    "services/api-server/src/index.ts",
+    "services/api-server/tsconfig.json"
   ],
   "optional": [
-    "services/api-server/dist/index.js"
+    "package.json",
+    ".github/workflows",
+    "SCRIPTS"
   ]
 }
