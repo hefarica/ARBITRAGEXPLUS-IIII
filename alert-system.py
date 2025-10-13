@@ -4,7 +4,7 @@ import json
 import os
 from datetime import datetime
 
-LOG_FILE = "/var/log/manu-alerts.log"
+LOG_FILE = "./logs/manu-alerts.log"
 
 def log_alert(level, message):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

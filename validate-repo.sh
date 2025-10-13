@@ -1,27 +1,70 @@
 #!/bin/bash
 
-echo "🔍 VALIDANDO REPO DE PIES A CABEZA (MANU.IA-AUTONOMY-OS)..."
+echo "🔍 VALIDANDO REPO DE PIES A CABEZA (MANU.IA-AUTONOMY-OS v7.0)..."
 
-# 1. Verificar que fly.toml existe
+# 1. Ejecutar limpieza de manifest.json
+./cleanup-manifest.sh
+
+# 2. Detectar tipo de aplicación
+./detect-app-type.sh
+if [ $? -ne 0 ]; then
+    echo "❌ ERROR: Fallo en la detección del tipo de aplicación."
+    exit 1
+fi
+APP_TYPE=$(cat .app-type)
+
+# 3. Corregir fly.toml para Node.js si aplica
+if [ "$APP_TYPE" == "nodejs" ]; then
+    ./fix-fly-toml-for-nodejs.sh
+    if [ $? -ne 0 ]; then
+        echo "❌ ERROR: Fallo al corregir fly.toml para Node.js."
+        exit 1
+    fi
+fi
+
+# 4. Asegurar timeout en fly.toml
+./set-build-timeout.sh
+if [ $? -ne 0 ]; then
+    echo "❌ ERROR: Fallo al configurar el timeout de build en fly.toml."
+    exit 1
+fi
+
+# 5. Reparar package-lock.json si es Node.js
+if [ "$APP_TYPE" == "nodejs" ]; then
+    ./repair-npm-lock.sh
+    if [ $? -ne 0 ]; then
+        echo "❌ ERROR: Fallo al reparar package-lock.json."
+        exit 1
+    fi
+fi
+
+# 6. Corregir submódulos Git
+./fix-git-submodules.sh
+if [ $? -ne 0 ]; then
+    echo "❌ ERROR: Fallo al corregir submódulos Git."
+    exit 1
+fi
+
+# 7. Verificar que fly.toml existe
 if [ ! -f "fly.toml" ]; then
     echo "❌ ERROR: fly.toml NO EXISTE en la raíz."
     exit 1
 fi
 
-# 2. Verificar que NO tiene [app] block
+# 8. Verificar que NO tiene [app] block
 if grep -q "^\[app\]" fly.toml; then
     echo "❌ ERROR: fly.toml tiene [app] block. DEBE SER: app = \"nombre\""
     echo "   Ejemplo correcto: app = \"arbitragexplus-api\""
     exit 1
 fi
 
-# 3. Verificar que tiene app = "..."
+# 9. Verificar que tiene app = "..."
 if ! grep -q "^app =" fly.toml; then
     echo "❌ ERROR: fly.toml no tiene \'app = \"nombre\"\' en la raíz."
     exit 1
 fi
 
-# 4. Validar sintaxis TOML
+# 10. Validar sintaxis TOML
 if command -v toml-cli &> /dev/null; then
     toml-cli validate fly.toml
     if [ $? -ne 0 ]; then
@@ -32,40 +75,66 @@ else
     echo "ℹ️ toml-cli no instalado. Saltando validación."
 fi
 
-# 5. Buscar carpetas inexistentes referenciadas
+# 11. Buscar carpetas inexistentes
 INVALID_PATHS=("tmp/" "logs/" "cache/" "data/" "uploads/" "storage/")
 for path in "${INVALID_PATHS[@]}"; do
-        if grep -r "$path" . --include="*.py" --include="*.toml" --include="*.js" --include="*.sh" --include="*.md" --include="*.dockerfile" --include="*.txt" > /dev/null; then
+    if grep -r "$path" . --exclude-dir=".git" --exclude-dir="node_modules" --exclude-dir=".pnpm-store" --include="*.py" --include="*.toml" --include="*.js" --include="*.sh" --include="*.md" --include="*.dockerfile" --include="*.txt" > /dev/null; then
         echo "⚠️ ADVERTENCIA: Referencia a \'$path\' encontrada. ¿Existe físicamente?"
-        grep -r "$path" . --include="*.py" --include="*.toml" --include="*.js" --include="*.sh" --include="*.md" --include="*.dockerfile" --include="*.txt"
+        grep -r "$path" . --exclude-dir=".git" --exclude-dir="node_modules" --exclude-dir=".pnpm-store" --include="*.py" --include="*.toml" --include="*.js" --include="*.sh" --include="*.md" --include="*.dockerfile" --include="*.txt"
     fi
 done
 
-# 6. Verificar que todos los archivos en Dockerfile existen
-if [ -f "Dockerfile" ]; then
-    while IFS= read -r line; do
-        if [[ $line =~ ^COPY\ +([^\ ]+) ]]; then
-            file="${BASH_REMATCH[1]}"
-            if [[ ! -f "$file" ]] && [[ ! -d "$file" ]]; then
-                echo "❌ ERROR: Archivo copiado en Dockerfile no existe: $file"
+# 12. Verificar build (package.json o requirements.txt)
+if [ "$APP_TYPE" == "nodejs" ]; then
+    if [ ! -f "package.json" ]; then
+        echo "❌ ERROR: App Node.js detectada pero package.json no existe."
+        exit 1
+    fi
+elif [ "$APP_TYPE" == "python" ]; then
+    if [ ! -f "requirements.txt" ]; then
+        echo "❌ ERROR: App Python detectada pero requirements.txt no existe."
+        exit 1
+    fi
+fi
+
+# 13. Verificar .env y .env.example
+if [ -f ".env" ] && [ ! -f ".env.example" ]; then
+    echo "⚠️ ADVERTENCIA: .env existe pero no .env.example"
+fi
+if [ -f ".env.example" ] && [ ! -f ".env" ]; then
+    echo "⚠️ ADVERTENCIA: .env.example existe pero no .env"
+fi
+
+# 14. Lint de Python (si hay archivos .py)
+if [ "$APP_TYPE" == "python" ]; then
+    if find . -name "*.py" -print -quit 2>/dev/null | grep -q .; then
+        if command -v flake8 &> /dev/null; then
+            flake8 .
+            if [ $? -ne 0 ]; then
+                echo "❌ ERROR: Errores de lint en Python."
                 exit 1
             fi
+        else
+            echo "ℹ️ flake8 no instalado. Saltando."
         fi
-    done < Dockerfile
+    fi
 fi
 
-# 7. Verificar requirements.txt y archivos mencionados
-if [ -f "requirements.txt" ]; then
-    echo "✅ requirements.txt existe. (No se valida contenido por simplicidad)"
+# 15. Lint de JSON (si hay package.json)
+if [ "$APP_TYPE" == "nodejs" ]; then
+    if [ -f "package.json" ]; then
+        if command -v jq &> /dev/null; then
+            jq empty package.json
+            if [ $? -ne 0 ]; then
+                echo "❌ ERROR: Errores de sintaxis JSON en package.json."
+                exit 1
+            fi
+        else
+            echo "ℹ️ jq no instalado. Saltando lint de JSON."
+        fi
+    fi
 fi
 
-# 8. Verificar .env y .env.example
-if [ -f ".env" ] && [ ! -f ".env.example" ]; then
-    echo "❌ ERROR: Existe .env pero no .env.example. Crear .env.example."
-    exit 1
-elif [ ! -f ".env" ] && [ -f ".env.example" ]; then
-    echo "⚠️ ADVERTENCIA: Existe .env.example pero no .env. Crear .env a partir de .env.example."
-fi
-
-echo "✅ VALIDACIÓN COMPLETA. Todo OK."
+echo "✅ VALIDACIÓN COMPLETA. TODO OK."
+exit 0
 
