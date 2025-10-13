@@ -15,7 +15,7 @@ permissions:
 
 env:
   FLY_APP: arbitragexplus-api
-  API_PATH: services/api-server
+  API_PATH: ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
   NODE_VERSION: '20.x'
 
 jobs:
@@ -30,9 +30,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Repo guard – verify structure
         run: |
-          if [ -f SCRIPTS/verify-structure.js ]; then node SCRIPTS/verify-structure.js || true; fi
-          node SCRIPTS/manu-codemod-fix-ts-imports.mjs --root ${{ env.API_PATH }}/src --write
-          node SCRIPTS/manu-create-missing-stubs.mjs --root ${{ env.API_PATH }}/src --write
+          if [ -f ARBITRAGEXPLUS-IIII/SCRIPTS/verify-structure.js ]; then
+            node ARBITRAGEXPLUS-IIII/SCRIPTS/verify-structure.js || true
+          fi
+          node ARBITRAGEXPLUS-IIII/SCRIPTS/manu-codemod-fix-ts-imports.mjs --root ${{ env.API_PATH }}/src --write
+          node ARBITRAGEXPLUS-IIII/SCRIPTS/manu-create-missing-stubs.mjs --root ${{ env.API_PATH }}/src --write
   deploy:
     needs: guard
     if: ${{ inputs.run_deploy == 'true' }}
