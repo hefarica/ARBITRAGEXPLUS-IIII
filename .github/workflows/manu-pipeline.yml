@@ -14,6 +14,100 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -31,6 +125,66 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -48,6 +202,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
+        with:
+          submodules: false
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Validate fly.toml before deploy
         run: node SCRIPTS/validate-fly.mjs

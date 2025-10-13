@@ -1,0 +1,14 @@
+﻿2025-10-13T17:42:11.0624500Z ##[debug]Starting: Complete job
+2025-10-13T17:42:11.0626069Z Uploading runner diagnostic logs
+2025-10-13T17:42:11.0637864Z ##[debug]Starting diagnostic file upload.
+2025-10-13T17:42:11.0638190Z ##[debug]Setting up diagnostic log folders.
+2025-10-13T17:42:11.0639824Z ##[debug]Creating diagnostic log files folder.
+2025-10-13T17:42:11.0648096Z ##[debug]Copying 1 worker diagnostic logs.
+2025-10-13T17:42:11.0656257Z ##[debug]Copying 1 runner diagnostic logs.
+2025-10-13T17:42:11.0657360Z ##[debug]Zipping diagnostic files.
+2025-10-13T17:42:11.0730325Z ##[debug]Uploading diagnostic metadata file.
+2025-10-13T17:42:11.0759350Z ##[debug]Diagnostic file upload complete.
+2025-10-13T17:42:11.0759861Z Completed runner diagnostic log upload
+2025-10-13T17:42:11.0760127Z Cleaning up orphan processes
+2025-10-13T17:42:11.1011212Z Terminate orphan process: pid (2184) (flyctl)
+2025-10-13T17:42:11.1034554Z ##[debug]Finishing: Complete job

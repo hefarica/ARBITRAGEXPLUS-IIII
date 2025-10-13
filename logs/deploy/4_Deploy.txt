@@ -1,0 +1,173 @@
+﻿2025-10-13T17:28:27.7972273Z ##[debug]Evaluating: secrets.FLY_API_TOKEN
+2025-10-13T17:28:27.7972664Z ##[debug]Evaluating Index:
+2025-10-13T17:28:27.7972899Z ##[debug]..Evaluating secrets:
+2025-10-13T17:28:27.7973188Z ##[debug]..=> Object
+2025-10-13T17:28:27.7973409Z ##[debug]..Evaluating String:
+2025-10-13T17:28:27.7973640Z ##[debug]..=> 'FLY_API_TOKEN'
+2025-10-13T17:28:27.7977227Z ##[debug]=> '***'
+2025-10-13T17:28:27.7980461Z ##[debug]Result: '***'
+2025-10-13T17:28:27.7981490Z ##[debug]Evaluating condition for step: 'Deploy'
+2025-10-13T17:28:27.7982859Z ##[debug]Evaluating: success()
+2025-10-13T17:28:27.7983186Z ##[debug]Evaluating success:
+2025-10-13T17:28:27.7983611Z ##[debug]=> true
+2025-10-13T17:28:27.7983936Z ##[debug]Result: true
+2025-10-13T17:28:27.7984419Z ##[debug]Starting: Deploy
+2025-10-13T17:28:27.8824087Z ##[debug]Loading inputs
+2025-10-13T17:28:27.8829769Z ##[debug]Evaluating: format('flyctl deploy --remote-only --app {0} --strategy immediate
+2025-10-13T17:28:27.8830245Z ##[debug]', env.FLY_APP)
+2025-10-13T17:28:27.8830540Z ##[debug]Evaluating format:
+2025-10-13T17:28:27.8834568Z ##[debug]..Evaluating String:
+2025-10-13T17:28:27.8834986Z ##[debug]..=> 'flyctl deploy --remote-only --app {0} --strategy immediate
+2025-10-13T17:28:27.8835511Z ##[debug]'
+2025-10-13T17:28:27.8847308Z ##[debug]..Evaluating Index:
+2025-10-13T17:28:27.8847581Z ##[debug]....Evaluating env:
+2025-10-13T17:28:27.8847827Z ##[debug]....=> Object
+2025-10-13T17:28:27.8848054Z ##[debug]....Evaluating String:
+2025-10-13T17:28:27.8848289Z ##[debug]....=> 'FLY_APP'
+2025-10-13T17:28:27.8849958Z ##[debug]..=> 'arbitragexplus-api'
+2025-10-13T17:28:27.8851280Z ##[debug]=> 'flyctl deploy --remote-only --app arbitragexplus-api --strategy immediate
+2025-10-13T17:28:27.8851910Z ##[debug]'
+2025-10-13T17:28:27.8852280Z ##[debug]Result: 'flyctl deploy --remote-only --app arbitragexplus-api --strategy immediate
+2025-10-13T17:28:27.8852655Z ##[debug]'
+2025-10-13T17:28:27.8855522Z ##[debug]Loading env
+2025-10-13T17:28:27.8869788Z ##[group]Run flyctl deploy --remote-only --app arbitragexplus-api --strategy immediate
+2025-10-13T17:28:27.8870399Z [36;1mflyctl deploy --remote-only --app arbitragexplus-api --strategy immediate[0m
+2025-10-13T17:28:27.8906439Z shell: /usr/bin/bash -e {0}
+2025-10-13T17:28:27.8906674Z env:
+2025-10-13T17:28:27.8906859Z   FLY_APP: arbitragexplus-api
+2025-10-13T17:28:27.8907110Z   API_PATH: services/api-server
+2025-10-13T17:28:27.8907341Z   NODE_VERSION: 20.x
+2025-10-13T17:28:27.8910625Z   FLY_API_TOKEN: ***
+2025-10-13T17:28:27.8910818Z ##[endgroup]
+2025-10-13T17:28:27.9796725Z ##[debug]/usr/bin/bash -e /home/runner/work/_temp/a7169d77-804b-45f2-9c1c-4841aca839fb.sh
+2025-10-13T17:28:28.1274956Z ==> Verifying app config
+2025-10-13T17:28:28.1277733Z Validating /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII/fly.toml
+2025-10-13T17:28:28.1278623Z --> Verified app config
+2025-10-13T17:28:28.1279716Z [32m✓[0m Configuration is valid
+2025-10-13T17:28:28.2800790Z ==> Building image
+2025-10-13T17:28:31.3852391Z Waiting for remote builder fly-builder-floral-glitter-9006...
+2025-10-13T17:28:31.3853111Z 
+2025-10-13T17:28:44.0074575Z Remote builder fly-builder-floral-glitter-9006 ready
+2025-10-13T17:28:44.0433635Z [32m==> Building image with Buildpacks[0m
+2025-10-13T17:28:44.0434416Z [38;5;252m--> docker host: 24.0.7 linux x86_64[0m
+2025-10-13T17:28:44.4968546Z 20: Pulling from heroku/buildpacks
+2025-10-13T17:28:44.4976900Z Digest: sha256:81a8c465955bd015c4eda1ac60a83e8ecc1d7f954e915b6b09012f46e09814b1
+2025-10-13T17:28:44.4977694Z Status: Image is up to date for heroku/buildpacks:20
+2025-10-13T17:28:45.2966823Z 20-cnb: Pulling from heroku/heroku
+2025-10-13T17:28:45.2976316Z Digest: sha256:e0c310af084bba51152aa88ffc08c4486ee0a2c1e8cc1a14befa1fbbc23d48f0
+2025-10-13T17:28:45.2977244Z Status: Image is up to date for heroku/heroku:20-cnb
+2025-10-13T17:37:32.5236615Z [36m===> ANALYZING[0m
+2025-10-13T17:37:32.6758163Z Timer: Analyzer started at 2025-10-13T17:37:32Z
+2025-10-13T17:37:32.6760343Z Image with name "registry.fly.io/arbitragexplus-api:cache" not found
+2025-10-13T17:37:32.6762099Z Timer: Analyzer ran for 53.71µs and ended at 2025-10-13T17:37:32Z
+2025-10-13T17:37:32.6762585Z [36m===> DETECTING[0m
+2025-10-13T17:37:32.6804137Z [33;1mWarning: [0mBuildpack 'heroku/ruby@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:37:32.6818244Z [33;1mWarning: [0mBuildpack 'heroku/python@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:37:32.7472844Z [33;1mWarning: [0mBuildpack 'heroku/scala@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:37:32.7478766Z [33;1mWarning: [0mBuildpack 'heroku/php@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:37:32.7492614Z [33;1mWarning: [0mBuildpack 'heroku/go@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:37:32.7556664Z Timer: Detector started at 2025-10-13T17:37:32Z
+2025-10-13T17:37:33.2564525Z 4 of 5 buildpacks participating
+2025-10-13T17:37:33.2565140Z heroku/builder-eol-warning 2.0.0
+2025-10-13T17:37:33.2565688Z heroku/nodejs-engine       3.0.6
+2025-10-13T17:37:33.2566141Z heroku/nodejs-pnpm-engine  3.0.6
+2025-10-13T17:37:33.2567739Z heroku/nodejs-pnpm-install 3.0.6
+2025-10-13T17:37:33.2568394Z Timer: Detector ran for 504.553837ms and ended at 2025-10-13T17:37:33Z
+2025-10-13T17:37:33.2569284Z [36m===> RESTORING[0m
+2025-10-13T17:37:33.2570157Z Timer: Restorer started at 2025-10-13T17:37:33Z
+2025-10-13T17:37:33.2570976Z Timer: Restorer ran for 541.796µs and ended at 2025-10-13T17:37:33Z
+2025-10-13T17:37:33.2571426Z [36m===> BUILDING[0m
+2025-10-13T17:37:33.2571880Z Timer: Builder started at 2025-10-13T17:37:33Z
+2025-10-13T17:37:33.3141476Z 
+2025-10-13T17:37:33.3149351Z [1;31m#######################################################################[0m
+2025-10-13T17:37:33.3149902Z [1;31m[0m
+2025-10-13T17:37:33.3150507Z [1;31mERROR: This builder image (heroku/buildpacks:20) has been sunset,[0m
+2025-10-13T17:37:33.3151445Z [1;31msince it uses legacy shimmed classic Heroku buildpacks, rather than[0m
+2025-10-13T17:37:33.3152451Z [1;31mHeroku's next-generation Cloud Native Buildpacks.[0m
+2025-10-13T17:37:33.3152830Z [1;31m[0m
+2025-10-13T17:37:33.3153226Z [1;31mAs such, this image is no longer supported and does not receive any[0m
+2025-10-13T17:37:33.3153680Z [1;31msecurity updates or fixes.[0m
+2025-10-13T17:37:33.3153981Z [1;31m[0m
+2025-10-13T17:37:33.3154365Z [1;31mPlease switch to one of our newer 'heroku/builder:*' builder images:[0m
+2025-10-13T17:37:33.3154988Z [1;31mhttps://github.com/heroku/cnb-builder-images#available-images[0m
+2025-10-13T17:37:33.3155411Z [1;31m[0m
+2025-10-13T17:37:33.3155804Z [1;31mIf you are using the Pack CLI, you will need to adjust your '--builder'[0m
+2025-10-13T17:37:33.3156438Z [1;31mCLI argument, or else change the default builder configuration using:[0m
+2025-10-13T17:37:33.3156895Z [1;31m'pack config default-builder <new_builder_name>'[0m
+2025-10-13T17:37:33.3157189Z [1;31m[0m
+2025-10-13T17:37:33.3157525Z [1;31mIf you are using a third-party platform to deploy your app, check their[0m
+2025-10-13T17:37:33.3158040Z [1;31mdocumentation for how to adjust the builder image used for your build.[0m
+2025-10-13T17:37:33.3158393Z [1;31m[0m
+2025-10-13T17:37:33.3158709Z [1;31mTo ignore this error, set the env var ALLOW_EOL_SHIMMED_BUILDER to 1.[0m
+2025-10-13T17:37:33.3159047Z [1;31m[0m
+2025-10-13T17:37:33.3159342Z [1;31m#######################################################################[0m
+2025-10-13T17:37:33.3159523Z 
+2025-10-13T17:37:33.3159678Z Timer: Builder ran for 58.5569ms and ended at 2025-10-13T17:37:33Z
+2025-10-13T17:37:33.3160044Z [31;1mERROR: [0mfailed to build: exit status 1
+2025-10-13T17:37:43.5554912Z ==> Building image
+2025-10-13T17:37:44.3095867Z 👀 checking remote builder compatibility with wireguardless deploys ...
+2025-10-13T17:37:45.4321026Z Waiting for remote builder fly-builder-floral-glitter-9006...
+2025-10-13T17:37:45.4321832Z 
+2025-10-13T17:37:45.4322306Z ✓ compatible remote builder found
+2025-10-13T17:37:45.4323639Z [2mINFO[0m Override builder host with: https://fly-builder-floral-glitter-9006.fly.dev (was tcp://[fdaa:2f:83ba:a7b:56c:fc64:b54a:2]:2375)
+2025-10-13T17:37:45.4325085Z 
+2025-10-13T17:37:46.5004315Z Remote builder fly-builder-floral-glitter-9006 ready
+2025-10-13T17:37:46.5342199Z [32m==> Building image with Buildpacks[0m
+2025-10-13T17:37:46.5342885Z [38;5;252m--> docker host: 24.0.7 linux x86_64[0m
+2025-10-13T17:37:47.2029700Z 20: Pulling from heroku/buildpacks
+2025-10-13T17:37:47.2046828Z Digest: sha256:81a8c465955bd015c4eda1ac60a83e8ecc1d7f954e915b6b09012f46e09814b1
+2025-10-13T17:37:47.2047643Z Status: Image is up to date for heroku/buildpacks:20
+2025-10-13T17:37:48.0719770Z 20-cnb: Pulling from heroku/heroku
+2025-10-13T17:37:48.0725581Z Digest: sha256:e0c310af084bba51152aa88ffc08c4486ee0a2c1e8cc1a14befa1fbbc23d48f0
+2025-10-13T17:37:48.0726414Z Status: Image is up to date for heroku/heroku:20-cnb
+2025-10-13T17:42:01.1496250Z [36m===> ANALYZING[0m
+2025-10-13T17:42:01.1710303Z Timer: Analyzer started at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.1710994Z Image with name "registry.fly.io/arbitragexplus-api:cache" not found
+2025-10-13T17:42:01.1712212Z Timer: Analyzer ran for 45.545µs and ended at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.1712823Z [36m===> DETECTING[0m
+2025-10-13T17:42:01.1715147Z [33;1mWarning: [0mBuildpack 'heroku/ruby@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:42:01.1718690Z [33;1mWarning: [0mBuildpack 'heroku/python@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:42:01.1723143Z [33;1mWarning: [0mBuildpack 'heroku/scala@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:42:01.1723900Z [33;1mWarning: [0mBuildpack 'heroku/php@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:42:01.1726559Z [33;1mWarning: [0mBuildpack 'heroku/go@0.0.0' requests deprecated API '0.4'
+2025-10-13T17:42:01.1733648Z Timer: Detector started at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3122199Z 4 of 5 buildpacks participating
+2025-10-13T17:42:01.3123020Z heroku/builder-eol-warning 2.0.0
+2025-10-13T17:42:01.3123532Z heroku/nodejs-engine       3.0.6
+2025-10-13T17:42:01.3124026Z heroku/nodejs-pnpm-engine  3.0.6
+2025-10-13T17:42:01.3124766Z heroku/nodejs-pnpm-install 3.0.6
+2025-10-13T17:42:01.3125616Z Timer: Detector ran for 138.178337ms and ended at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3126408Z [36m===> RESTORING[0m
+2025-10-13T17:42:01.3126759Z Timer: Restorer started at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3127409Z Timer: Restorer ran for 281.839µs and ended at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3127930Z [36m===> BUILDING[0m
+2025-10-13T17:42:01.3128271Z Timer: Builder started at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3203995Z 
+2025-10-13T17:42:01.3206592Z [1;31m#######################################################################[0m
+2025-10-13T17:42:01.3207180Z [1;31m[0m
+2025-10-13T17:42:01.3207813Z [1;31mERROR: This builder image (heroku/buildpacks:20) has been sunset,[0m
+2025-10-13T17:42:01.3208900Z [1;31msince it uses legacy shimmed classic Heroku buildpacks, rather than[0m
+2025-10-13T17:42:01.3209886Z [1;31mHeroku's next-generation Cloud Native Buildpacks.[0m
+2025-10-13T17:42:01.3210547Z [1;31m[0m
+2025-10-13T17:42:01.3211144Z [1;31mAs such, this image is no longer supported and does not receive any[0m
+2025-10-13T17:42:01.3212163Z [1;31msecurity updates or fixes.[0m
+2025-10-13T17:42:01.3212800Z [1;31m[0m
+2025-10-13T17:42:01.3213549Z [1;31mPlease switch to one of our newer 'heroku/builder:*' builder images:[0m
+2025-10-13T17:42:01.3214677Z [1;31mhttps://github.com/heroku/cnb-builder-images#available-images[0m
+2025-10-13T17:42:01.3215234Z [1;31m[0m
+2025-10-13T17:42:01.3215697Z [1;31mIf you are using the Pack CLI, you will need to adjust your '--builder'[0m
+2025-10-13T17:42:01.3216268Z [1;31mCLI argument, or else change the default builder configuration using:[0m
+2025-10-13T17:42:01.3216767Z [1;31m'pack config default-builder <new_builder_name>'[0m
+2025-10-13T17:42:01.3217097Z [1;31m[0m
+2025-10-13T17:42:01.3217477Z [1;31mIf you are using a third-party platform to deploy your app, check their[0m
+2025-10-13T17:42:01.3218083Z [1;31mdocumentation for how to adjust the builder image used for your build.[0m
+2025-10-13T17:42:01.3218802Z [1;31m[0m
+2025-10-13T17:42:01.3219159Z [1;31mTo ignore this error, set the env var ALLOW_EOL_SHIMMED_BUILDER to 1.[0m
+2025-10-13T17:42:01.3219551Z [1;31m[0m
+2025-10-13T17:42:01.3219888Z [1;31m#######################################################################[0m
+2025-10-13T17:42:01.3220104Z 
+2025-10-13T17:42:01.3223193Z Timer: Builder ran for 10.170915ms and ended at 2025-10-13T17:42:01Z
+2025-10-13T17:42:01.3245781Z [31;1mERROR: [0mfailed to build: exit status 1
+2025-10-13T17:42:10.9001549Z Error: failed to fetch an image or build from source: executing lifecycle: failed with status code: 51
+2025-10-13T17:42:10.9036865Z ##[error]Process completed with exit code 1.
+2025-10-13T17:42:10.9048808Z ##[debug]Finishing: Deploy

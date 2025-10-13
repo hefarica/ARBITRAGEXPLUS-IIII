@@ -1,0 +1,382 @@
+﻿2025-10-13T12:37:28.3924500Z Current runner version: '2.328.0'
+2025-10-13T12:37:28.3949700Z ##[group]Runner Image Provisioner
+2025-10-13T12:37:28.3950595Z Hosted Compute Agent
+2025-10-13T12:37:28.3951130Z Version: 20250912.392
+2025-10-13T12:37:28.3951877Z Commit: d921fda672a98b64f4f82364647e2f10b2267d0b
+2025-10-13T12:37:28.3952635Z Build Date: 2025-09-12T15:23:14Z
+2025-10-13T12:37:28.3953198Z ##[endgroup]
+2025-10-13T12:37:28.3953872Z ##[group]Operating System
+2025-10-13T12:37:28.3954442Z Ubuntu
+2025-10-13T12:37:28.3954870Z 24.04.3
+2025-10-13T12:37:28.3955406Z LTS
+2025-10-13T12:37:28.3955837Z ##[endgroup]
+2025-10-13T12:37:28.3956351Z ##[group]Runner Image
+2025-10-13T12:37:28.3957017Z Image: ubuntu-24.04
+2025-10-13T12:37:28.3957507Z Version: 20250929.60.1
+2025-10-13T12:37:28.3958529Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20250929.60/images/ubuntu/Ubuntu2404-Readme.md
+2025-10-13T12:37:28.3960491Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20250929.60
+2025-10-13T12:37:28.3961640Z ##[endgroup]
+2025-10-13T12:37:28.3962669Z ##[group]GITHUB_TOKEN Permissions
+2025-10-13T12:37:28.3964663Z Contents: read
+2025-10-13T12:37:28.3965309Z Metadata: read
+2025-10-13T12:37:28.3965858Z ##[endgroup]
+2025-10-13T12:37:28.3967929Z Secret source: Actions
+2025-10-13T12:37:28.3968771Z Prepare workflow directory
+2025-10-13T12:37:28.4356199Z Prepare all required actions
+2025-10-13T12:37:28.4395444Z Getting action download info
+2025-10-13T12:37:28.9624863Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+2025-10-13T12:37:29.1660548Z Download action repository 'superfly/flyctl-actions@master' (SHA:63da3ecc5e2793b98a3f2519b3d75d4f4c11cec2)
+2025-10-13T12:37:29.7174733Z Complete job name: deploy
+2025-10-13T12:37:29.7930835Z ##[group]Run actions/checkout@v4
+2025-10-13T12:37:29.7931770Z with:
+2025-10-13T12:37:29.7932222Z   repository: hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:29.7932940Z   token: ***
+2025-10-13T12:37:29.7933336Z   ssh-strict: true
+2025-10-13T12:37:29.7933778Z   ssh-user: git
+2025-10-13T12:37:29.7934192Z   persist-credentials: true
+2025-10-13T12:37:29.7934662Z   clean: true
+2025-10-13T12:37:29.7935072Z   sparse-checkout-cone-mode: true
+2025-10-13T12:37:29.7935565Z   fetch-depth: 1
+2025-10-13T12:37:29.7935958Z   fetch-tags: false
+2025-10-13T12:37:29.7936366Z   show-progress: true
+2025-10-13T12:37:29.7936775Z   lfs: false
+2025-10-13T12:37:29.7937162Z   submodules: false
+2025-10-13T12:37:29.7937592Z   set-safe-directory: true
+2025-10-13T12:37:29.7938250Z env:
+2025-10-13T12:37:29.7938662Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:37:29.7939166Z   API_PATH: services/api-server
+2025-10-13T12:37:29.7939801Z   NODE_VERSION: 20.x
+2025-10-13T12:37:29.7940218Z ##[endgroup]
+2025-10-13T12:37:29.8995468Z Syncing repository: hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:29.8997469Z ##[group]Getting Git version info
+2025-10-13T12:37:29.8998362Z Working directory is '/home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII'
+2025-10-13T12:37:29.8999461Z [command]/usr/bin/git version
+2025-10-13T12:37:29.9076149Z git version 2.51.0
+2025-10-13T12:37:29.9101927Z ##[endgroup]
+2025-10-13T12:37:29.9116012Z Temporarily overriding HOME='/home/runner/work/_temp/04eea3c9-28cd-4b9b-94ea-91d8f983539b' before making global git config changes
+2025-10-13T12:37:29.9117493Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-13T12:37:29.9121762Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:29.9164542Z Deleting the contents of '/home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII'
+2025-10-13T12:37:29.9167862Z ##[group]Initializing the repository
+2025-10-13T12:37:29.9172266Z [command]/usr/bin/git init /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:29.9271244Z hint: Using 'master' as the name for the initial branch. This default branch name
+2025-10-13T12:37:29.9273282Z hint: is subject to change. To configure the initial branch name to use in all
+2025-10-13T12:37:29.9275264Z hint: of your new repositories, which will suppress this warning, call:
+2025-10-13T12:37:29.9276196Z hint:
+2025-10-13T12:37:29.9276756Z hint: 	git config --global init.defaultBranch <name>
+2025-10-13T12:37:29.9277481Z hint:
+2025-10-13T12:37:29.9278123Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2025-10-13T12:37:29.9279201Z hint: 'development'. The just-created branch can be renamed via this command:
+2025-10-13T12:37:29.9280550Z hint:
+2025-10-13T12:37:29.9281166Z hint: 	git branch -m <name>
+2025-10-13T12:37:29.9281691Z hint:
+2025-10-13T12:37:29.9282287Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2025-10-13T12:37:29.9283420Z Initialized empty Git repository in /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII/.git/
+2025-10-13T12:37:29.9286016Z [command]/usr/bin/git remote add origin https://github.com/hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:29.9324195Z ##[endgroup]
+2025-10-13T12:37:29.9325463Z ##[group]Disabling automatic garbage collection
+2025-10-13T12:37:29.9329165Z [command]/usr/bin/git config --local gc.auto 0
+2025-10-13T12:37:29.9357912Z ##[endgroup]
+2025-10-13T12:37:29.9359133Z ##[group]Setting up auth
+2025-10-13T12:37:29.9365704Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-13T12:37:29.9396706Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-13T12:37:29.9719369Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2025-10-13T12:37:29.9748818Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2025-10-13T12:37:29.9970585Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2025-10-13T12:37:30.0013634Z ##[endgroup]
+2025-10-13T12:37:30.0021774Z ##[group]Fetching the repository
+2025-10-13T12:37:30.0023525Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9dc07f4e0828b609d753edf4ff3db01f2f3b6724:refs/remotes/origin/main
+2025-10-13T12:38:57.2921011Z From https://github.com/hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:38:57.2921792Z  * [new ref]           9dc07f4e0828b609d753edf4ff3db01f2f3b6724 -> origin/main
+2025-10-13T12:38:57.2951685Z ##[endgroup]
+2025-10-13T12:38:57.2952149Z ##[group]Determining the checkout info
+2025-10-13T12:38:57.2954495Z ##[endgroup]
+2025-10-13T12:38:57.2961738Z [command]/usr/bin/git sparse-checkout disable
+2025-10-13T12:38:57.3002700Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2025-10-13T12:38:57.3029954Z ##[group]Checking out the ref
+2025-10-13T12:38:57.3033827Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2025-10-13T12:38:58.8559967Z Updating files:   7% (4046/54906)
+2025-10-13T12:38:58.8781052Z Updating files:   8% (4393/54906)
+2025-10-13T12:38:58.8995128Z Updating files:   9% (4942/54906)
+2025-10-13T12:38:58.9899293Z Updating files:  10% (5491/54906)
+2025-10-13T12:38:59.0115573Z Updating files:  11% (6040/54906)
+2025-10-13T12:38:59.0989279Z Updating files:  12% (6589/54906)
+2025-10-13T12:38:59.1310386Z Updating files:  13% (7138/54906)
+2025-10-13T12:38:59.1610997Z Updating files:  14% (7687/54906)
+2025-10-13T12:38:59.1992216Z Updating files:  15% (8236/54906)
+2025-10-13T12:38:59.2344828Z Updating files:  16% (8785/54906)
+2025-10-13T12:38:59.2623325Z Updating files:  17% (9335/54906)
+2025-10-13T12:38:59.3442261Z Updating files:  18% (9884/54906)
+2025-10-13T12:38:59.3548152Z Updating files:  19% (10433/54906)
+2025-10-13T12:38:59.3692126Z Updating files:  19% (10641/54906)
+2025-10-13T12:38:59.3975360Z Updating files:  20% (10982/54906)
+2025-10-13T12:38:59.4248369Z Updating files:  21% (11531/54906)
+2025-10-13T12:38:59.4631020Z Updating files:  22% (12080/54906)
+2025-10-13T12:38:59.4859755Z Updating files:  23% (12629/54906)
+2025-10-13T12:38:59.5119086Z Updating files:  24% (13178/54906)
+2025-10-13T12:38:59.5532521Z Updating files:  25% (13727/54906)
+2025-10-13T12:38:59.5751468Z Updating files:  26% (14276/54906)
+2025-10-13T12:38:59.5999890Z Updating files:  27% (14825/54906)
+2025-10-13T12:38:59.6315100Z Updating files:  28% (15374/54906)
+2025-10-13T12:38:59.6613023Z Updating files:  29% (15923/54906)
+2025-10-13T12:38:59.6850289Z Updating files:  30% (16472/54906)
+2025-10-13T12:38:59.7540107Z Updating files:  31% (17021/54906)
+2025-10-13T12:38:59.7902754Z Updating files:  32% (17570/54906)
+2025-10-13T12:38:59.8668135Z Updating files:  33% (18119/54906)
+2025-10-13T12:38:59.9118233Z Updating files:  34% (18669/54906)
+2025-10-13T12:38:59.9948137Z Updating files:  35% (19218/54906)
+2025-10-13T12:39:00.0281169Z Updating files:  36% (19767/54906)
+2025-10-13T12:39:00.0824107Z Updating files:  37% (20316/54906)
+2025-10-13T12:39:00.1026269Z Updating files:  38% (20865/54906)
+2025-10-13T12:39:00.1229398Z Updating files:  39% (21414/54906)
+2025-10-13T12:39:00.1900237Z Updating files:  40% (21963/54906)
+2025-10-13T12:39:00.3260233Z Updating files:  41% (22512/54906)
+2025-10-13T12:39:00.3550750Z Updating files:  42% (23061/54906)
+2025-10-13T12:39:00.3962653Z Updating files:  42% (23270/54906)
+2025-10-13T12:39:00.4494847Z Updating files:  43% (23610/54906)
+2025-10-13T12:39:00.5422490Z Updating files:  44% (24159/54906)
+2025-10-13T12:39:00.5676362Z Updating files:  45% (24708/54906)
+2025-10-13T12:39:01.4000184Z Updating files:  46% (25257/54906)
+2025-10-13T12:39:02.1350060Z Updating files:  46% (25482/54906)
+2025-10-13T12:39:02.3959913Z Updating files:  47% (25806/54906)
+2025-10-13T12:39:02.4155749Z Updating files:  47% (25890/54906)
+2025-10-13T12:39:02.4366587Z Updating files:  48% (26355/54906)
+2025-10-13T12:39:02.4573083Z Updating files:  49% (26904/54906)
+2025-10-13T12:39:02.4785362Z Updating files:  50% (27453/54906)
+2025-10-13T12:39:02.4991529Z Updating files:  51% (28003/54906)
+2025-10-13T12:39:02.5251514Z Updating files:  52% (28552/54906)
+2025-10-13T12:39:02.5460832Z Updating files:  53% (29101/54906)
+2025-10-13T12:39:02.5703669Z Updating files:  54% (29650/54906)
+2025-10-13T12:39:02.5957651Z Updating files:  55% (30199/54906)
+2025-10-13T12:39:02.6172025Z Updating files:  56% (30748/54906)
+2025-10-13T12:39:02.6386561Z Updating files:  57% (31297/54906)
+2025-10-13T12:39:02.6599987Z Updating files:  58% (31846/54906)
+2025-10-13T12:39:02.6806178Z Updating files:  59% (32395/54906)
+2025-10-13T12:39:02.7015782Z Updating files:  60% (32944/54906)
+2025-10-13T12:39:02.7222577Z Updating files:  61% (33493/54906)
+2025-10-13T12:39:02.7428388Z Updating files:  62% (34042/54906)
+2025-10-13T12:39:02.8874653Z Updating files:  63% (34591/54906)
+2025-10-13T12:39:03.0598600Z Updating files:  64% (35140/54906)
+2025-10-13T12:39:03.1583534Z Updating files:  65% (35689/54906)
+2025-10-13T12:39:03.1826443Z Updating files:  66% (36238/54906)
+2025-10-13T12:39:03.3551484Z Updating files:  67% (36788/54906)
+2025-10-13T12:39:04.3653267Z Updating files:  67% (36866/54906)
+2025-10-13T12:39:04.6343011Z Updating files:  67% (37245/54906)
+2025-10-13T12:39:05.3787218Z Updating files:  68% (37337/54906)
+2025-10-13T12:39:06.3563605Z Updating files:  68% (37493/54906)
+2025-10-13T12:39:06.8647486Z Updating files:  68% (37695/54906)
+2025-10-13T12:39:07.3566708Z Updating files:  69% (37886/54906)
+2025-10-13T12:39:08.2726782Z Updating files:  69% (38096/54906)
+2025-10-13T12:39:08.3582580Z Updating files:  70% (38435/54906)
+2025-10-13T12:39:09.3610386Z Updating files:  70% (38492/54906)
+2025-10-13T12:39:10.3622858Z Updating files:  70% (38690/54906)
+2025-10-13T12:39:10.5019273Z Updating files:  70% (38932/54906)
+2025-10-13T12:39:11.3552294Z Updating files:  71% (38984/54906)
+2025-10-13T12:39:12.3554707Z Updating files:  71% (39258/54906)
+2025-10-13T12:39:12.3731714Z Updating files:  71% (39516/54906)
+2025-10-13T12:39:13.1935013Z Updating files:  72% (39533/54906)
+2025-10-13T12:39:13.2192166Z Updating files:  73% (40082/54906)
+2025-10-13T12:39:13.3560399Z Updating files:  74% (40631/54906)
+2025-10-13T12:39:13.8459184Z Updating files:  74% (41040/54906)
+2025-10-13T12:39:13.9291482Z Updating files:  75% (41180/54906)
+2025-10-13T12:39:13.9502175Z Updating files:  76% (41729/54906)
+2025-10-13T12:39:13.9711997Z Updating files:  77% (42278/54906)
+2025-10-13T12:39:13.9925413Z Updating files:  78% (42827/54906)
+2025-10-13T12:39:14.0134115Z Updating files:  79% (43376/54906)
+2025-10-13T12:39:14.1437397Z Updating files:  80% (43925/54906)
+2025-10-13T12:39:14.3633513Z Updating files:  81% (44474/54906)
+2025-10-13T12:39:14.3802716Z Updating files:  81% (45020/54906)
+2025-10-13T12:39:15.3549227Z Updating files:  82% (45023/54906)
+2025-10-13T12:39:16.0225920Z Updating files:  82% (45361/54906)
+2025-10-13T12:39:16.3580654Z Updating files:  83% (45572/54906)
+2025-10-13T12:39:17.3586006Z Updating files:  83% (45692/54906)
+2025-10-13T12:39:18.2430940Z Updating files:  83% (45907/54906)
+2025-10-13T12:39:18.3274492Z Updating files:  84% (46122/54906)
+2025-10-13T12:39:18.3658270Z Updating files:  85% (46671/54906)
+2025-10-13T12:39:19.1662817Z Updating files:  85% (46927/54906)
+2025-10-13T12:39:19.3549015Z Updating files:  86% (47220/54906)
+2025-10-13T12:39:19.3574062Z Updating files:  86% (47702/54906)
+2025-10-13T12:39:20.2679896Z Updating files:  87% (47769/54906)
+2025-10-13T12:39:20.3276221Z Updating files:  88% (48318/54906)
+2025-10-13T12:39:20.3538346Z Updating files:  89% (48867/54906)
+2025-10-13T12:39:20.3547159Z Updating files:  90% (49416/54906)
+2025-10-13T12:39:20.3793101Z Updating files:  90% (49437/54906)
+2025-10-13T12:39:20.4526276Z Updating files:  91% (49965/54906)
+2025-10-13T12:39:20.5848722Z Updating files:  92% (50514/54906)
+2025-10-13T12:39:20.6552659Z Updating files:  93% (51063/54906)
+2025-10-13T12:39:20.7068250Z Updating files:  94% (51612/54906)
+2025-10-13T12:39:20.7358745Z Updating files:  95% (52161/54906)
+2025-10-13T12:39:20.7955038Z Updating files:  96% (52710/54906)
+2025-10-13T12:39:20.9074695Z Updating files:  97% (53259/54906)
+2025-10-13T12:39:20.9691521Z Updating files:  98% (53808/54906)
+2025-10-13T12:39:20.9986446Z Updating files:  99% (54357/54906)
+2025-10-13T12:39:20.9987267Z Updating files: 100% (54906/54906)
+2025-10-13T12:39:20.9987883Z Updating files: 100% (54906/54906), done.
+2025-10-13T12:39:21.0651827Z Switched to a new branch 'main'
+2025-10-13T12:39:21.0653726Z branch 'main' set up to track 'origin/main'.
+2025-10-13T12:39:21.1170190Z ##[endgroup]
+2025-10-13T12:39:21.1207940Z [command]/usr/bin/git log -1 --format=%H
+2025-10-13T12:39:21.1229735Z 9dc07f4e0828b609d753edf4ff3db01f2f3b6724
+2025-10-13T12:39:21.1388965Z ##[group]Run superfly/flyctl-actions/setup-flyctl@master
+2025-10-13T12:39:21.1389285Z with:
+2025-10-13T12:39:21.1389458Z   version: latest
+2025-10-13T12:39:21.1389888Z env:
+2025-10-13T12:39:21.1390078Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:39:21.1390311Z   API_PATH: services/api-server
+2025-10-13T12:39:21.1390541Z   NODE_VERSION: 20.x
+2025-10-13T12:39:21.1390757Z ##[endgroup]
+2025-10-13T12:39:21.9333729Z Acquired 0.3.194 from https://github.com/superfly/flyctl/releases/download/v0.3.194/flyctl_0.3.194_Linux_x86_64.tar.gz
+2025-10-13T12:39:21.9443141Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/dc924fae-d8bf-4c67-8ced-9ab766982e9d -f /home/runner/work/_temp/dac34660-407f-4383-9d8f-f8af5eb0e9a4
+2025-10-13T12:39:22.5988305Z Successfully cached flyctl to /opt/hostedtoolcache/flyctl/0.3.194/x86_64
+2025-10-13T12:39:22.5989121Z Added flyctl to the path
+2025-10-13T12:39:22.6121284Z ##[group]Run flyctl deploy --remote-only --app arbitragexplus-api --strategy immediate
+2025-10-13T12:39:22.6121965Z [36;1mflyctl deploy --remote-only --app arbitragexplus-api --strategy immediate[0m
+2025-10-13T12:39:22.6160636Z shell: /usr/bin/bash -e {0}
+2025-10-13T12:39:22.6160881Z env:
+2025-10-13T12:39:22.6161069Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:39:22.6161318Z   API_PATH: services/api-server
+2025-10-13T12:39:22.6161749Z   NODE_VERSION: 20.x
+2025-10-13T12:39:22.6165070Z   FLY_API_TOKEN: ***
+2025-10-13T12:39:22.6165270Z ##[endgroup]
+2025-10-13T12:39:22.7712410Z ==> Verifying app config
+2025-10-13T12:39:22.7713430Z --> Verified app config
+2025-10-13T12:39:22.7714329Z Validating /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII/fly.toml
+2025-10-13T12:39:22.7715615Z [32m✓[0m Configuration is valid
+2025-10-13T12:39:22.9024622Z ==> Building image
+2025-10-13T12:39:23.5735932Z Waiting for remote builder fly-builder-floral-glitter-9006...
+2025-10-13T12:39:23.5736492Z 
+2025-10-13T12:39:26.6424656Z Remote builder fly-builder-floral-glitter-9006 ready
+2025-10-13T12:39:26.6734099Z [32m==> Building image with Buildpacks[0m
+2025-10-13T12:39:26.6734696Z [38;5;252m--> docker host: 24.0.7 linux x86_64[0m
+2025-10-13T12:39:27.4542930Z 20: Pulling from heroku/buildpacks
+2025-10-13T12:39:27.4574902Z Digest: sha256:81a8c465955bd015c4eda1ac60a83e8ecc1d7f954e915b6b09012f46e09814b1
+2025-10-13T12:39:27.4576135Z Status: Image is up to date for heroku/buildpacks:20
+2025-10-13T12:39:28.3245709Z 20-cnb: Pulling from heroku/heroku
+2025-10-13T12:39:28.3255227Z Digest: sha256:e0c310af084bba51152aa88ffc08c4486ee0a2c1e8cc1a14befa1fbbc23d48f0
+2025-10-13T12:39:28.3255959Z Status: Image is up to date for heroku/heroku:20-cnb
+2025-10-13T12:48:03.1826406Z [36m===> ANALYZING[0m
+2025-10-13T12:48:03.2026966Z Timer: Analyzer started at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2027748Z Image with name "registry.fly.io/arbitragexplus-api:cache" not found
+2025-10-13T12:48:03.2028612Z Timer: Analyzer ran for 45.705µs and ended at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2029156Z [36m===> DETECTING[0m
+2025-10-13T12:48:03.2033395Z [33;1mWarning: [0mBuildpack 'heroku/ruby@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:48:03.2036393Z [33;1mWarning: [0mBuildpack 'heroku/python@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:48:03.2041028Z [33;1mWarning: [0mBuildpack 'heroku/scala@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:48:03.2042201Z [33;1mWarning: [0mBuildpack 'heroku/php@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:48:03.2048108Z [33;1mWarning: [0mBuildpack 'heroku/go@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:48:03.2056179Z Timer: Detector started at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2852309Z 4 of 5 buildpacks participating
+2025-10-13T12:48:03.2852939Z heroku/builder-eol-warning 2.0.0
+2025-10-13T12:48:03.2853508Z heroku/nodejs-engine       3.0.6
+2025-10-13T12:48:03.2853895Z heroku/nodejs-pnpm-engine  3.0.6
+2025-10-13T12:48:03.2854304Z heroku/nodejs-pnpm-install 3.0.6
+2025-10-13T12:48:03.2854795Z Timer: Detector ran for 79.185599ms and ended at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2855452Z [36m===> RESTORING[0m
+2025-10-13T12:48:03.2855805Z Timer: Restorer started at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2856489Z Timer: Restorer ran for 271.509µs and ended at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2857029Z [36m===> BUILDING[0m
+2025-10-13T12:48:03.2857370Z Timer: Builder started at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2926184Z 
+2025-10-13T12:48:03.2933992Z [1;31m#######################################################################[0m
+2025-10-13T12:48:03.2934385Z [1;31m[0m
+2025-10-13T12:48:03.2934820Z [1;31mERROR: This builder image (heroku/buildpacks:20) has been sunset,[0m
+2025-10-13T12:48:03.2936114Z [1;31msince it uses legacy shimmed classic Heroku buildpacks, rather than[0m
+2025-10-13T12:48:03.2937222Z [1;31mHeroku's next-generation Cloud Native Buildpacks.[0m
+2025-10-13T12:48:03.2937905Z [1;31m[0m
+2025-10-13T12:48:03.2938934Z [1;31mAs such, this image is no longer supported and does not receive any[0m
+2025-10-13T12:48:03.2939475Z [1;31msecurity updates or fixes.[0m
+2025-10-13T12:48:03.2940027Z [1;31m[0m
+2025-10-13T12:48:03.2940449Z [1;31mPlease switch to one of our newer 'heroku/builder:*' builder images:[0m
+2025-10-13T12:48:03.2941116Z [1;31mhttps://github.com/heroku/cnb-builder-images#available-images[0m
+2025-10-13T12:48:03.2941574Z [1;31m[0m
+2025-10-13T12:48:03.2942204Z [1;31mIf you are using the Pack CLI, you will need to adjust your '--builder'[0m
+2025-10-13T12:48:03.2942727Z [1;31mCLI argument, or else change the default builder configuration using:[0m
+2025-10-13T12:48:03.2943182Z [1;31m'pack config default-builder <new_builder_name>'[0m
+2025-10-13T12:48:03.2943485Z [1;31m[0m
+2025-10-13T12:48:03.2943829Z [1;31mIf you are using a third-party platform to deploy your app, check their[0m
+2025-10-13T12:48:03.2944345Z [1;31mdocumentation for how to adjust the builder image used for your build.[0m
+2025-10-13T12:48:03.2944700Z [1;31m[0m
+2025-10-13T12:48:03.2945018Z [1;31mTo ignore this error, set the env var ALLOW_EOL_SHIMMED_BUILDER to 1.[0m
+2025-10-13T12:48:03.2945348Z [1;31m[0m
+2025-10-13T12:48:03.2945654Z [1;31m#######################################################################[0m
+2025-10-13T12:48:03.2945836Z 
+2025-10-13T12:48:03.2945989Z Timer: Builder ran for 8.57912ms and ended at 2025-10-13T12:48:03Z
+2025-10-13T12:48:03.2946357Z [31;1mERROR: [0mfailed to build: exit status 1
+2025-10-13T12:48:08.1717749Z ==> Building image
+2025-10-13T12:48:09.0001898Z 👀 checking remote builder compatibility with wireguardless deploys ...
+2025-10-13T12:48:09.8324847Z Waiting for remote builder fly-builder-floral-glitter-9006...
+2025-10-13T12:48:09.8325357Z 
+2025-10-13T12:48:09.8325908Z ✓ compatible remote builder found
+2025-10-13T12:48:09.8327487Z [2mINFO[0m Override builder host with: https://fly-builder-floral-glitter-9006.fly.dev (was tcp://[fdaa:2f:83ba:a7b:56c:fc64:b54a:2]:2375)
+2025-10-13T12:48:09.8328514Z 
+2025-10-13T12:48:10.8840716Z Remote builder fly-builder-floral-glitter-9006 ready
+2025-10-13T12:48:10.9149250Z [32m==> Building image with Buildpacks[0m
+2025-10-13T12:48:10.9150351Z [38;5;252m--> docker host: 24.0.7 linux x86_64[0m
+2025-10-13T12:48:11.4890081Z 20: Pulling from heroku/buildpacks
+2025-10-13T12:48:11.4892256Z Digest: sha256:81a8c465955bd015c4eda1ac60a83e8ecc1d7f954e915b6b09012f46e09814b1
+2025-10-13T12:48:11.4892856Z Status: Image is up to date for heroku/buildpacks:20
+2025-10-13T12:48:12.3351418Z 20-cnb: Pulling from heroku/heroku
+2025-10-13T12:48:12.3360559Z Digest: sha256:e0c310af084bba51152aa88ffc08c4486ee0a2c1e8cc1a14befa1fbbc23d48f0
+2025-10-13T12:48:12.3361165Z Status: Image is up to date for heroku/heroku:20-cnb
+2025-10-13T12:52:20.5884030Z [36m===> ANALYZING[0m
+2025-10-13T12:52:20.7466176Z Timer: Analyzer started at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.7466933Z Image with name "registry.fly.io/arbitragexplus-api:cache" not found
+2025-10-13T12:52:20.7467670Z Timer: Analyzer ran for 68.307378ms and ended at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.7468385Z [36m===> DETECTING[0m
+2025-10-13T12:52:20.7478619Z [33;1mWarning: [0mBuildpack 'heroku/ruby@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:52:20.7481408Z [33;1mWarning: [0mBuildpack 'heroku/python@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:52:20.7482358Z [33;1mWarning: [0mBuildpack 'heroku/scala@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:52:20.7485229Z [33;1mWarning: [0mBuildpack 'heroku/php@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:52:20.7491786Z [33;1mWarning: [0mBuildpack 'heroku/go@0.0.0' requests deprecated API '0.4'
+2025-10-13T12:52:20.7500536Z Timer: Detector started at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.9915024Z 4 of 5 buildpacks participating
+2025-10-13T12:52:20.9915653Z heroku/builder-eol-warning 2.0.0
+2025-10-13T12:52:20.9916264Z heroku/nodejs-engine       3.0.6
+2025-10-13T12:52:20.9916950Z heroku/nodejs-pnpm-engine  3.0.6
+2025-10-13T12:52:20.9918099Z heroku/nodejs-pnpm-install 3.0.6
+2025-10-13T12:52:20.9918629Z Timer: Detector ran for 241.427125ms and ended at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.9919306Z [36m===> RESTORING[0m
+2025-10-13T12:52:20.9919961Z Timer: Restorer started at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.9920663Z Timer: Restorer ran for 344.456µs and ended at 2025-10-13T12:52:20Z
+2025-10-13T12:52:20.9921202Z [36m===> BUILDING[0m
+2025-10-13T12:52:20.9921540Z Timer: Builder started at 2025-10-13T12:52:20Z
+2025-10-13T12:52:21.0009769Z 
+2025-10-13T12:52:21.0010649Z [1;31m#######################################################################[0m
+2025-10-13T12:52:21.0011300Z [1;31m[0m
+2025-10-13T12:52:21.0011959Z [1;31mERROR: This builder image (heroku/buildpacks:20) has been sunset,[0m
+2025-10-13T12:52:21.0012613Z [1;31msince it uses legacy shimmed classic Heroku buildpacks, rather than[0m
+2025-10-13T12:52:21.0013215Z [1;31mHeroku's next-generation Cloud Native Buildpacks.[0m
+2025-10-13T12:52:21.0013634Z [1;31m[0m
+2025-10-13T12:52:21.0014068Z [1;31mAs such, this image is no longer supported and does not receive any[0m
+2025-10-13T12:52:21.0014566Z [1;31msecurity updates or fixes.[0m
+2025-10-13T12:52:21.0014879Z [1;31m[0m
+2025-10-13T12:52:21.0015295Z [1;31mPlease switch to one of our newer 'heroku/builder:*' builder images:[0m
+2025-10-13T12:52:21.0015961Z [1;31mhttps://github.com/heroku/cnb-builder-images#available-images[0m
+2025-10-13T12:52:21.0016471Z [1;31m[0m
+2025-10-13T12:52:21.0016974Z [1;31mIf you are using the Pack CLI, you will need to adjust your '--builder'[0m
+2025-10-13T12:52:21.0017637Z [1;31mCLI argument, or else change the default builder configuration using:[0m
+2025-10-13T12:52:21.0018565Z [1;31m'pack config default-builder <new_builder_name>'[0m
+2025-10-13T12:52:21.0019204Z [1;31m[0m
+2025-10-13T12:52:21.0019957Z [1;31mIf you are using a third-party platform to deploy your app, check their[0m
+2025-10-13T12:52:21.0020998Z [1;31mdocumentation for how to adjust the builder image used for your build.[0m
+2025-10-13T12:52:21.0021487Z [1;31m[0m
+2025-10-13T12:52:21.0021908Z [1;31mTo ignore this error, set the env var ALLOW_EOL_SHIMMED_BUILDER to 1.[0m
+2025-10-13T12:52:21.0022363Z [1;31m[0m
+2025-10-13T12:52:21.0022741Z [1;31m#######################################################################[0m
+2025-10-13T12:52:21.0022983Z 
+2025-10-13T12:52:21.0023181Z Timer: Builder ran for 10.257988ms and ended at 2025-10-13T12:52:20Z
+2025-10-13T12:52:21.0023663Z [31;1mERROR: [0mfailed to build: exit status 1
+2025-10-13T12:52:30.9635817Z Error: failed to fetch an image or build from source: executing lifecycle: failed with status code: 51
+2025-10-13T12:52:30.9672699Z ##[error]Process completed with exit code 1.
+2025-10-13T12:52:30.9766712Z Post job cleanup.
+2025-10-13T12:52:31.0674536Z [command]/usr/bin/git version
+2025-10-13T12:52:31.0710293Z git version 2.51.0
+2025-10-13T12:52:31.0751721Z Temporarily overriding HOME='/home/runner/work/_temp/e4ac5fee-835d-4ddf-9263-78305b851341' before making global git config changes
+2025-10-13T12:52:31.0752724Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-13T12:52:31.0764743Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:52:31.0797467Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-13T12:52:31.0828775Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-13T12:52:31.1096546Z fatal: No url found for submodule path 'ARBITRAGEXPLUS-IIII' in .gitmodules
+2025-10-13T12:52:31.1141990Z ##[warning]The process '/usr/bin/git' failed with exit code 128
+2025-10-13T12:52:31.1219192Z Cleaning up orphan processes
+2025-10-13T12:52:31.1507938Z Terminate orphan process: pid (2214) (flyctl)

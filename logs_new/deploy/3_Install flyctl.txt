@@ -1,0 +1,42 @@
+﻿2025-10-13T17:28:25.9499699Z ##[debug]Evaluating condition for step: 'Install flyctl'
+2025-10-13T17:28:25.9503507Z ##[debug]Evaluating: success()
+2025-10-13T17:28:25.9503879Z ##[debug]Evaluating success:
+2025-10-13T17:28:25.9504281Z ##[debug]=> true
+2025-10-13T17:28:25.9504856Z ##[debug]Result: true
+2025-10-13T17:28:25.9505949Z ##[debug]Starting: Install flyctl
+2025-10-13T17:28:25.9585793Z ##[debug]Loading inputs
+2025-10-13T17:28:25.9587049Z ##[debug]Loading env
+2025-10-13T17:28:25.9591618Z ##[group]Run superfly/flyctl-actions/setup-flyctl@master
+2025-10-13T17:28:25.9592199Z with:
+2025-10-13T17:28:25.9592368Z   version: latest
+2025-10-13T17:28:25.9592536Z env:
+2025-10-13T17:28:25.9592701Z   FLY_APP: arbitragexplus-api
+2025-10-13T17:28:25.9592926Z   API_PATH: services/api-server
+2025-10-13T17:28:25.9593140Z   NODE_VERSION: 20.x
+2025-10-13T17:28:25.9593317Z ##[endgroup]
+2025-10-13T17:28:26.1789409Z ##[debug]isExplicit: 0.3.194
+2025-10-13T17:28:26.1790019Z ##[debug]explicit? true
+2025-10-13T17:28:26.1792087Z ##[debug]checking cache: /opt/hostedtoolcache/flyctl/0.3.194/x86_64
+2025-10-13T17:28:26.1797617Z ##[debug]not found
+2025-10-13T17:28:26.1814998Z ##[debug]Downloading https://github.com/superfly/flyctl/releases/download/v0.3.194/flyctl_0.3.194_Linux_x86_64.tar.gz
+2025-10-13T17:28:26.1815988Z ##[debug]Destination /home/runner/work/_temp/0e052820-26ef-45f5-b8f0-994b257c6cc9
+2025-10-13T17:28:26.5267424Z ##[debug]download complete
+2025-10-13T17:28:26.5268480Z Acquired 0.3.194 from https://github.com/superfly/flyctl/releases/download/v0.3.194/flyctl_0.3.194_Linux_x86_64.tar.gz
+2025-10-13T17:28:26.5271989Z ##[debug]Checking tar --version
+2025-10-13T17:28:26.5371411Z ##[debug]tar (GNU tar) 1.35
+2025-10-13T17:28:26.5372065Z ##[debug]Copyright (C) 2023 Free Software Foundation, Inc.
+2025-10-13T17:28:26.5372693Z ##[debug]License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+2025-10-13T17:28:26.5373254Z ##[debug]This is free software: you are free to change and redistribute it.
+2025-10-13T17:28:26.5373664Z ##[debug]There is NO WARRANTY, to the extent permitted by law.
+2025-10-13T17:28:26.5373999Z ##[debug]
+2025-10-13T17:28:26.5374295Z ##[debug]Written by John Gilmore and Jay Fenlason.
+2025-10-13T17:28:26.5390078Z [command]/usr/bin/tar xz -v --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/9e3c7aa1-20de-426d-8335-1fe8cf2c8f4f -f /home/runner/work/_temp/0e052820-26ef-45f5-b8f0-994b257c6cc9
+2025-10-13T17:28:26.5431271Z flyctl
+2025-10-13T17:28:27.3795986Z ##[debug]Caching tool flyctl 0.3.194 x86_64
+2025-10-13T17:28:27.3797880Z ##[debug]source dir: /home/runner/work/_temp/9e3c7aa1-20de-426d-8335-1fe8cf2c8f4f
+2025-10-13T17:28:27.3799040Z ##[debug]destination /opt/hostedtoolcache/flyctl/0.3.194/x86_64
+2025-10-13T17:28:27.7888335Z ##[debug]finished caching tool
+2025-10-13T17:28:27.7889418Z Successfully cached flyctl to /opt/hostedtoolcache/flyctl/0.3.194/x86_64
+2025-10-13T17:28:27.7895202Z Added flyctl to the path
+2025-10-13T17:28:27.7956934Z ##[debug]Node Action run completed with exit code 0
+2025-10-13T17:28:27.7961849Z ##[debug]Finishing: Install flyctl

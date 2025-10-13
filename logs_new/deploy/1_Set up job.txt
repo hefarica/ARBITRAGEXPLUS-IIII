@@ -1,0 +1,51 @@
+﻿2025-10-13T17:21:19.3600340Z ##[debug]Starting: Set up job
+2025-10-13T17:21:19.3601491Z Current runner version: '2.328.0'
+2025-10-13T17:21:19.3623325Z ##[group]Runner Image Provisioner
+2025-10-13T17:21:19.3624126Z Hosted Compute Agent
+2025-10-13T17:21:19.3624653Z Version: 20250912.392
+2025-10-13T17:21:19.3625352Z Commit: d921fda672a98b64f4f82364647e2f10b2267d0b
+2025-10-13T17:21:19.3626049Z Build Date: 2025-09-12T15:23:14Z
+2025-10-13T17:21:19.3626637Z ##[endgroup]
+2025-10-13T17:21:19.3627198Z ##[group]Operating System
+2025-10-13T17:21:19.3627707Z Ubuntu
+2025-10-13T17:21:19.3628171Z 24.04.3
+2025-10-13T17:21:19.3628693Z LTS
+2025-10-13T17:21:19.3629157Z ##[endgroup]
+2025-10-13T17:21:19.3629661Z ##[group]Runner Image
+2025-10-13T17:21:19.3630238Z Image: ubuntu-24.04
+2025-10-13T17:21:19.3630719Z Version: 20250929.60.1
+2025-10-13T17:21:19.3631996Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20250929.60/images/ubuntu/Ubuntu2404-Readme.md
+2025-10-13T17:21:19.3633775Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20250929.60
+2025-10-13T17:21:19.3634753Z ##[endgroup]
+2025-10-13T17:21:19.3635848Z ##[group]GITHUB_TOKEN Permissions
+2025-10-13T17:21:19.3637720Z Contents: read
+2025-10-13T17:21:19.3638473Z Metadata: read
+2025-10-13T17:21:19.3639071Z ##[endgroup]
+2025-10-13T17:21:19.3641251Z Secret source: Actions
+2025-10-13T17:21:19.3642297Z ##[debug]Primary repository: hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T17:21:19.3643115Z Prepare workflow directory
+2025-10-13T17:21:19.3716163Z ##[debug]Creating pipeline directory: '/home/runner/work/ARBITRAGEXPLUS-IIII'
+2025-10-13T17:21:19.3719682Z ##[debug]Creating workspace directory: '/home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII'
+2025-10-13T17:21:19.3721399Z ##[debug]Update context data
+2025-10-13T17:21:19.3725320Z ##[debug]Evaluating job-level environment variables
+2025-10-13T17:21:19.4004738Z ##[debug]Evaluating job container
+2025-10-13T17:21:19.4007802Z ##[debug]Evaluating job service containers
+2025-10-13T17:21:19.4011487Z ##[debug]Evaluating job defaults
+2025-10-13T17:21:19.4050053Z Prepare all required actions
+2025-10-13T17:21:19.4108614Z Getting action download info
+2025-10-13T17:21:19.8897072Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+2025-10-13T17:21:19.8928541Z ##[debug]Copied action archive '/opt/actionarchivecache/actions_checkout/08eba0b27e820071cde6df949e0beb9ba4906955.tar.gz' to '/home/runner/work/_actions/_temp_dc5272a7-00b9-4b8c-9d1f-6c4a376756b0/c1395bec-baa8-4221-b0cb-5d632b15f6b7.tar.gz'
+2025-10-13T17:21:20.0580426Z ##[debug]Unwrap 'actions-checkout-08eba0b' to '/home/runner/work/_actions/actions/checkout/v4'
+2025-10-13T17:21:20.0697387Z ##[debug]Archive '/home/runner/work/_actions/_temp_dc5272a7-00b9-4b8c-9d1f-6c4a376756b0/c1395bec-baa8-4221-b0cb-5d632b15f6b7.tar.gz' has been unzipped into '/home/runner/work/_actions/actions/checkout/v4'.
+2025-10-13T17:21:20.0806771Z Download action repository 'superfly/flyctl-actions@master' (SHA:63da3ecc5e2793b98a3f2519b3d75d4f4c11cec2)
+2025-10-13T17:21:20.6956048Z ##[debug]Download 'https://api.github.com/repos/superfly/flyctl-actions/tarball/63da3ecc5e2793b98a3f2519b3d75d4f4c11cec2' to '/home/runner/work/_actions/_temp_20dcb69c-d5f3-45ce-bfcd-9a09ffd5ca3d/b2514743-48d1-4d9b-922e-ebeb085dcc51.tar.gz'
+2025-10-13T17:21:20.7104373Z ##[debug]Unwrap 'superfly-flyctl-actions-63da3ec' to '/home/runner/work/_actions/superfly/flyctl-actions/master'
+2025-10-13T17:21:20.7137822Z ##[debug]Archive '/home/runner/work/_actions/_temp_20dcb69c-d5f3-45ce-bfcd-9a09ffd5ca3d/b2514743-48d1-4d9b-922e-ebeb085dcc51.tar.gz' has been unzipped into '/home/runner/work/_actions/superfly/flyctl-actions/master'.
+2025-10-13T17:21:20.7167164Z ##[debug]action.yml for action: '/home/runner/work/_actions/actions/checkout/v4/action.yml'.
+2025-10-13T17:21:20.7751949Z ##[debug]action.yml for action: '/home/runner/work/_actions/superfly/flyctl-actions/master/setup-flyctl/action.yml'.
+2025-10-13T17:21:20.7820185Z ##[debug]Set step '__actions_checkout' display name to: 'Run actions/checkout@v4'
+2025-10-13T17:21:20.7824491Z ##[debug]Set step '__superfly_flyctl-actions' display name to: 'Install flyctl'
+2025-10-13T17:21:20.7826749Z ##[debug]Set step '__run' display name to: 'Deploy'
+2025-10-13T17:21:20.7827648Z Complete job name: deploy
+2025-10-13T17:21:20.7930410Z ##[debug]Collect running processes for tracking orphan processes.
+2025-10-13T17:21:20.8153903Z ##[debug]Finishing: Set up job

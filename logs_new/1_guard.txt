@@ -1,0 +1,268 @@
+﻿2025-10-13T12:35:27.2006732Z Current runner version: '2.328.0'
+2025-10-13T12:35:27.2032455Z ##[group]Runner Image Provisioner
+2025-10-13T12:35:27.2033371Z Hosted Compute Agent
+2025-10-13T12:35:27.2033926Z Version: 20250912.392
+2025-10-13T12:35:27.2034466Z Commit: d921fda672a98b64f4f82364647e2f10b2267d0b
+2025-10-13T12:35:27.2035222Z Build Date: 2025-09-12T15:23:14Z
+2025-10-13T12:35:27.2035760Z ##[endgroup]
+2025-10-13T12:35:27.2036300Z ##[group]Operating System
+2025-10-13T12:35:27.2036884Z Ubuntu
+2025-10-13T12:35:27.2037365Z 24.04.3
+2025-10-13T12:35:27.2037785Z LTS
+2025-10-13T12:35:27.2038292Z ##[endgroup]
+2025-10-13T12:35:27.2038980Z ##[group]Runner Image
+2025-10-13T12:35:27.2039552Z Image: ubuntu-24.04
+2025-10-13T12:35:27.2040121Z Version: 20250929.60.1
+2025-10-13T12:35:27.2041089Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20250929.60/images/ubuntu/Ubuntu2404-Readme.md
+2025-10-13T12:35:27.2042642Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20250929.60
+2025-10-13T12:35:27.2043613Z ##[endgroup]
+2025-10-13T12:35:27.2044627Z ##[group]GITHUB_TOKEN Permissions
+2025-10-13T12:35:27.2046424Z Contents: read
+2025-10-13T12:35:27.2046946Z Metadata: read
+2025-10-13T12:35:27.2047536Z ##[endgroup]
+2025-10-13T12:35:27.2049882Z Secret source: Actions
+2025-10-13T12:35:27.2050647Z Prepare workflow directory
+2025-10-13T12:35:27.2495746Z Prepare all required actions
+2025-10-13T12:35:27.2534221Z Getting action download info
+2025-10-13T12:35:27.6550624Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+2025-10-13T12:35:27.8351569Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2025-10-13T12:35:28.0443117Z Complete job name: guard
+2025-10-13T12:35:28.1226775Z ##[group]Run actions/checkout@v4
+2025-10-13T12:35:28.1227673Z with:
+2025-10-13T12:35:28.1228123Z   repository: hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:35:28.1229039Z   token: ***
+2025-10-13T12:35:28.1229455Z   ssh-strict: true
+2025-10-13T12:35:28.1229903Z   ssh-user: git
+2025-10-13T12:35:28.1230334Z   persist-credentials: true
+2025-10-13T12:35:28.1230809Z   clean: true
+2025-10-13T12:35:28.1231246Z   sparse-checkout-cone-mode: true
+2025-10-13T12:35:28.1231745Z   fetch-depth: 1
+2025-10-13T12:35:28.1232168Z   fetch-tags: false
+2025-10-13T12:35:28.1232591Z   show-progress: true
+2025-10-13T12:35:28.1233032Z   lfs: false
+2025-10-13T12:35:28.1233432Z   submodules: false
+2025-10-13T12:35:28.1233882Z   set-safe-directory: true
+2025-10-13T12:35:28.1234612Z env:
+2025-10-13T12:35:28.1235033Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:35:28.1235556Z   API_PATH: services/api-server
+2025-10-13T12:35:28.1236042Z   NODE_VERSION: 20.x
+2025-10-13T12:35:28.1236498Z ##[endgroup]
+2025-10-13T12:35:28.2310442Z Syncing repository: hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:35:28.2312382Z ##[group]Getting Git version info
+2025-10-13T12:35:28.2313268Z Working directory is '/home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII'
+2025-10-13T12:35:28.2314431Z [command]/usr/bin/git version
+2025-10-13T12:35:28.2384347Z git version 2.51.0
+2025-10-13T12:35:28.2411409Z ##[endgroup]
+2025-10-13T12:35:28.2425535Z Temporarily overriding HOME='/home/runner/work/_temp/29558070-31a9-440d-b1bb-527590f0a9e6' before making global git config changes
+2025-10-13T12:35:28.2428307Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-13T12:35:28.2439777Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:35:28.2479668Z Deleting the contents of '/home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII'
+2025-10-13T12:35:28.2483054Z ##[group]Initializing the repository
+2025-10-13T12:35:28.2487381Z [command]/usr/bin/git init /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:35:28.2613701Z hint: Using 'master' as the name for the initial branch. This default branch name
+2025-10-13T12:35:28.2615656Z hint: is subject to change. To configure the initial branch name to use in all
+2025-10-13T12:35:28.2617914Z hint: of your new repositories, which will suppress this warning, call:
+2025-10-13T12:35:28.2619524Z hint:
+2025-10-13T12:35:28.2620507Z hint: 	git config --global init.defaultBranch <name>
+2025-10-13T12:35:28.2621687Z hint:
+2025-10-13T12:35:28.2622791Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2025-10-13T12:35:28.2624630Z hint: 'development'. The just-created branch can be renamed via this command:
+2025-10-13T12:35:28.2626005Z hint:
+2025-10-13T12:35:28.2626737Z hint: 	git branch -m <name>
+2025-10-13T12:35:28.2627619Z hint:
+2025-10-13T12:35:28.2629066Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2025-10-13T12:35:28.2631425Z Initialized empty Git repository in /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII/.git/
+2025-10-13T12:35:28.2634905Z [command]/usr/bin/git remote add origin https://github.com/hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:35:28.2671252Z ##[endgroup]
+2025-10-13T12:35:28.2672728Z ##[group]Disabling automatic garbage collection
+2025-10-13T12:35:28.2674976Z [command]/usr/bin/git config --local gc.auto 0
+2025-10-13T12:35:28.2706691Z ##[endgroup]
+2025-10-13T12:35:28.2708005Z ##[group]Setting up auth
+2025-10-13T12:35:28.2714054Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-13T12:35:28.2747076Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-13T12:35:28.3110041Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2025-10-13T12:35:28.3143552Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2025-10-13T12:35:28.3364328Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2025-10-13T12:35:28.3408374Z ##[endgroup]
+2025-10-13T12:35:28.3416451Z ##[group]Fetching the repository
+2025-10-13T12:35:28.3417996Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9dc07f4e0828b609d753edf4ff3db01f2f3b6724:refs/remotes/origin/main
+2025-10-13T12:36:55.8086539Z From https://github.com/hefarica/ARBITRAGEXPLUS-IIII
+2025-10-13T12:36:55.8087393Z  * [new ref]           9dc07f4e0828b609d753edf4ff3db01f2f3b6724 -> origin/main
+2025-10-13T12:36:55.8118121Z ##[endgroup]
+2025-10-13T12:36:55.8119061Z ##[group]Determining the checkout info
+2025-10-13T12:36:55.8120785Z ##[endgroup]
+2025-10-13T12:36:55.8127423Z [command]/usr/bin/git sparse-checkout disable
+2025-10-13T12:36:55.8170220Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2025-10-13T12:36:55.8196496Z ##[group]Checking out the ref
+2025-10-13T12:36:55.8201223Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2025-10-13T12:36:57.3838484Z Updating files:   7% (4046/54906)
+2025-10-13T12:36:57.4059159Z Updating files:   8% (4393/54906)
+2025-10-13T12:36:57.4274298Z Updating files:   9% (4942/54906)
+2025-10-13T12:36:57.5176077Z Updating files:  10% (5491/54906)
+2025-10-13T12:36:57.5393746Z Updating files:  11% (6040/54906)
+2025-10-13T12:36:57.6224944Z Updating files:  12% (6589/54906)
+2025-10-13T12:36:57.6546429Z Updating files:  13% (7138/54906)
+2025-10-13T12:36:57.6848068Z Updating files:  14% (7687/54906)
+2025-10-13T12:36:57.7231541Z Updating files:  15% (8236/54906)
+2025-10-13T12:36:57.7566173Z Updating files:  16% (8785/54906)
+2025-10-13T12:36:57.7846023Z Updating files:  17% (9335/54906)
+2025-10-13T12:36:57.8663281Z Updating files:  18% (9884/54906)
+2025-10-13T12:36:57.8731260Z Updating files:  19% (10433/54906)
+2025-10-13T12:36:57.8911854Z Updating files:  19% (10561/54906)
+2025-10-13T12:36:57.9197116Z Updating files:  20% (10982/54906)
+2025-10-13T12:36:57.9469813Z Updating files:  21% (11531/54906)
+2025-10-13T12:36:57.9853595Z Updating files:  22% (12080/54906)
+2025-10-13T12:36:58.0083043Z Updating files:  23% (12629/54906)
+2025-10-13T12:36:58.0343575Z Updating files:  24% (13178/54906)
+2025-10-13T12:36:58.0803011Z Updating files:  25% (13727/54906)
+2025-10-13T12:36:58.1022808Z Updating files:  26% (14276/54906)
+2025-10-13T12:36:58.1299883Z Updating files:  27% (14825/54906)
+2025-10-13T12:36:58.1633420Z Updating files:  28% (15374/54906)
+2025-10-13T12:36:58.1935253Z Updating files:  29% (15923/54906)
+2025-10-13T12:36:58.2163573Z Updating files:  30% (16472/54906)
+2025-10-13T12:36:58.2834920Z Updating files:  31% (17021/54906)
+2025-10-13T12:36:58.3215017Z Updating files:  32% (17570/54906)
+2025-10-13T12:36:58.3980373Z Updating files:  33% (18119/54906)
+2025-10-13T12:36:58.4431071Z Updating files:  34% (18669/54906)
+2025-10-13T12:36:58.5251625Z Updating files:  35% (19218/54906)
+2025-10-13T12:36:58.5576304Z Updating files:  36% (19767/54906)
+2025-10-13T12:36:58.6103233Z Updating files:  37% (20316/54906)
+2025-10-13T12:36:58.6304956Z Updating files:  38% (20865/54906)
+2025-10-13T12:36:58.6509013Z Updating files:  39% (21414/54906)
+2025-10-13T12:36:58.7155892Z Updating files:  40% (21963/54906)
+2025-10-13T12:36:58.8530678Z Updating files:  41% (22512/54906)
+2025-10-13T12:36:58.8737492Z Updating files:  42% (23061/54906)
+2025-10-13T12:36:58.9214534Z Updating files:  42% (23214/54906)
+2025-10-13T12:36:58.9758362Z Updating files:  43% (23610/54906)
+2025-10-13T12:36:59.0697254Z Updating files:  44% (24159/54906)
+2025-10-13T12:36:59.0949932Z Updating files:  45% (24708/54906)
+2025-10-13T12:36:59.8741520Z Updating files:  46% (25257/54906)
+2025-10-13T12:37:00.6707853Z Updating files:  46% (25481/54906)
+2025-10-13T12:37:00.9304789Z Updating files:  47% (25806/54906)
+2025-10-13T12:37:00.9500380Z Updating files:  47% (25890/54906)
+2025-10-13T12:37:00.9711440Z Updating files:  48% (26355/54906)
+2025-10-13T12:37:00.9916552Z Updating files:  49% (26904/54906)
+2025-10-13T12:37:01.0128389Z Updating files:  50% (27453/54906)
+2025-10-13T12:37:01.0334559Z Updating files:  51% (28003/54906)
+2025-10-13T12:37:01.0544116Z Updating files:  52% (28552/54906)
+2025-10-13T12:37:01.0749343Z Updating files:  53% (29101/54906)
+2025-10-13T12:37:01.0987477Z Updating files:  54% (29650/54906)
+2025-10-13T12:37:01.1195699Z Updating files:  55% (30199/54906)
+2025-10-13T12:37:01.1405553Z Updating files:  56% (30748/54906)
+2025-10-13T12:37:01.1615987Z Updating files:  57% (31297/54906)
+2025-10-13T12:37:01.1846943Z Updating files:  58% (31846/54906)
+2025-10-13T12:37:01.2052691Z Updating files:  59% (32395/54906)
+2025-10-13T12:37:01.2262057Z Updating files:  60% (32944/54906)
+2025-10-13T12:37:01.2468990Z Updating files:  61% (33493/54906)
+2025-10-13T12:37:01.2673706Z Updating files:  62% (34042/54906)
+2025-10-13T12:37:01.4141684Z Updating files:  63% (34591/54906)
+2025-10-13T12:37:01.5867826Z Updating files:  64% (35140/54906)
+2025-10-13T12:37:01.6851345Z Updating files:  65% (35689/54906)
+2025-10-13T12:37:01.7096686Z Updating files:  66% (36238/54906)
+2025-10-13T12:37:01.8738401Z Updating files:  67% (36788/54906)
+2025-10-13T12:37:02.8781243Z Updating files:  67% (36856/54906)
+2025-10-13T12:37:03.1663505Z Updating files:  67% (37242/54906)
+2025-10-13T12:37:03.9156093Z Updating files:  68% (37337/54906)
+2025-10-13T12:37:04.8733264Z Updating files:  68% (37493/54906)
+2025-10-13T12:37:05.2292213Z Updating files:  68% (37767/54906)
+2025-10-13T12:37:05.8736379Z Updating files:  69% (37886/54906)
+2025-10-13T12:37:06.6457638Z Updating files:  69% (38138/54906)
+2025-10-13T12:37:06.8748088Z Updating files:  70% (38435/54906)
+2025-10-13T12:37:07.8774944Z Updating files:  70% (38524/54906)
+2025-10-13T12:37:08.8690116Z Updating files:  70% (38721/54906)
+2025-10-13T12:37:08.8740208Z Updating files:  71% (38984/54906)
+2025-10-13T12:37:09.8761364Z Updating files:  71% (38986/54906)
+2025-10-13T12:37:10.7412607Z Updating files:  71% (39296/54906)
+2025-10-13T12:37:10.8760439Z Updating files:  72% (39533/54906)
+2025-10-13T12:37:11.5530592Z Updating files:  72% (39651/54906)
+2025-10-13T12:37:11.5789456Z Updating files:  73% (40082/54906)
+2025-10-13T12:37:11.8762060Z Updating files:  74% (40631/54906)
+2025-10-13T12:37:12.2013993Z Updating files:  74% (41047/54906)
+2025-10-13T12:37:12.2845629Z Updating files:  75% (41180/54906)
+2025-10-13T12:37:12.3054273Z Updating files:  76% (41729/54906)
+2025-10-13T12:37:12.3266959Z Updating files:  77% (42278/54906)
+2025-10-13T12:37:12.3480286Z Updating files:  78% (42827/54906)
+2025-10-13T12:37:12.3689768Z Updating files:  79% (43376/54906)
+2025-10-13T12:37:12.5080383Z Updating files:  80% (43925/54906)
+2025-10-13T12:37:12.7436354Z Updating files:  81% (44474/54906)
+2025-10-13T12:37:12.8784919Z Updating files:  82% (45023/54906)
+2025-10-13T12:37:13.8756262Z Updating files:  82% (45095/54906)
+2025-10-13T12:37:14.3966426Z Updating files:  82% (45410/54906)
+2025-10-13T12:37:14.8799866Z Updating files:  83% (45572/54906)
+2025-10-13T12:37:15.8956800Z Updating files:  83% (45698/54906)
+2025-10-13T12:37:16.6287014Z Updating files:  83% (45954/54906)
+2025-10-13T12:37:16.7132906Z Updating files:  84% (46122/54906)
+2025-10-13T12:37:16.8790641Z Updating files:  85% (46671/54906)
+2025-10-13T12:37:17.5574390Z Updating files:  85% (46950/54906)
+2025-10-13T12:37:17.7491982Z Updating files:  86% (47220/54906)
+2025-10-13T12:37:17.8760567Z Updating files:  87% (47769/54906)
+2025-10-13T12:37:18.6604382Z Updating files:  87% (47878/54906)
+2025-10-13T12:37:18.7200939Z Updating files:  88% (48318/54906)
+2025-10-13T12:37:18.7463282Z Updating files:  89% (48867/54906)
+2025-10-13T12:37:18.7721563Z Updating files:  90% (49416/54906)
+2025-10-13T12:37:18.8453689Z Updating files:  91% (49965/54906)
+2025-10-13T12:37:18.8732549Z Updating files:  92% (50514/54906)
+2025-10-13T12:37:18.9803239Z Updating files:  92% (50692/54906)
+2025-10-13T12:37:19.0496324Z Updating files:  93% (51063/54906)
+2025-10-13T12:37:19.1021030Z Updating files:  94% (51612/54906)
+2025-10-13T12:37:19.1311461Z Updating files:  95% (52161/54906)
+2025-10-13T12:37:19.1900076Z Updating files:  96% (52710/54906)
+2025-10-13T12:37:19.3012566Z Updating files:  97% (53259/54906)
+2025-10-13T12:37:19.3628141Z Updating files:  98% (53808/54906)
+2025-10-13T12:37:19.3926699Z Updating files:  99% (54357/54906)
+2025-10-13T12:37:19.3927295Z Updating files: 100% (54906/54906)
+2025-10-13T12:37:19.3927847Z Updating files: 100% (54906/54906), done.
+2025-10-13T12:37:19.4661821Z Switched to a new branch 'main'
+2025-10-13T12:37:19.4662441Z branch 'main' set up to track 'origin/main'.
+2025-10-13T12:37:19.5191433Z ##[endgroup]
+2025-10-13T12:37:19.5234539Z [command]/usr/bin/git log -1 --format=%H
+2025-10-13T12:37:19.5259265Z 9dc07f4e0828b609d753edf4ff3db01f2f3b6724
+2025-10-13T12:37:19.5713045Z ##[group]Run actions/setup-node@v4
+2025-10-13T12:37:19.5713319Z with:
+2025-10-13T12:37:19.5713497Z   node-version: 20.x
+2025-10-13T12:37:19.5713691Z   always-auth: false
+2025-10-13T12:37:19.5713884Z   check-latest: false
+2025-10-13T12:37:19.5714212Z   token: ***
+2025-10-13T12:37:19.5714387Z env:
+2025-10-13T12:37:19.5714562Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:37:19.5714817Z   API_PATH: services/api-server
+2025-10-13T12:37:19.5715045Z   NODE_VERSION: 20.x
+2025-10-13T12:37:19.5715228Z ##[endgroup]
+2025-10-13T12:37:19.7532784Z Found in cache @ /opt/hostedtoolcache/node/20.19.5/x64
+2025-10-13T12:37:19.7539024Z ##[group]Environment details
+2025-10-13T12:37:22.4933629Z node: v20.19.5
+2025-10-13T12:37:22.4933978Z npm: 10.8.2
+2025-10-13T12:37:22.4934205Z yarn: 1.22.22
+2025-10-13T12:37:22.4937561Z ##[endgroup]
+2025-10-13T12:37:22.5050637Z ##[group]Run if [ -f SCRIPTS/verify-structure.js ]; then node SCRIPTS/verify-structure.js || true; fi
+2025-10-13T12:37:22.5051348Z [36;1mif [ -f SCRIPTS/verify-structure.js ]; then node SCRIPTS/verify-structure.js || true; fi[0m
+2025-10-13T12:37:22.5051950Z [36;1mnode SCRIPTS/manu-codemod-fix-ts-imports.mjs --root services/api-server/src --write[0m
+2025-10-13T12:37:22.5052538Z [36;1mnode SCRIPTS/manu-create-missing-stubs.mjs --root services/api-server/src --write[0m
+2025-10-13T12:37:22.5174542Z shell: /usr/bin/bash -e {0}
+2025-10-13T12:37:22.5175036Z env:
+2025-10-13T12:37:22.5175237Z   FLY_APP: arbitragexplus-api
+2025-10-13T12:37:22.5175484Z   API_PATH: services/api-server
+2025-10-13T12:37:22.5175721Z   NODE_VERSION: 20.x
+2025-10-13T12:37:22.5175934Z ##[endgroup]
+2025-10-13T12:37:22.5485792Z OK fly.toml
+2025-10-13T12:37:22.5486449Z OK services/api-server/package.json
+2025-10-13T12:37:22.5487083Z OK services/api-server/src/index.ts
+2025-10-13T12:37:22.5487737Z OK services/api-server/tsconfig.json
+2025-10-13T12:37:22.5816230Z [manu-codemod] scanned=39 changed=17
+2025-10-13T12:37:22.6143012Z [STUB] created db.ts
+2025-10-13T12:37:22.6154095Z [STUB] created sheets/sheets-client.ts
+2025-10-13T12:37:22.6165138Z [STUB] created ../../db.ts
+2025-10-13T12:37:22.6167511Z [STUB] created ../../db/schema.ts
+2025-10-13T12:37:22.6169778Z [manu-stubs] checked=70 created=4
+2025-10-13T12:37:22.6353883Z Post job cleanup.
+2025-10-13T12:37:22.8016755Z Post job cleanup.
+2025-10-13T12:37:22.8949972Z [command]/usr/bin/git version
+2025-10-13T12:37:22.8985579Z git version 2.51.0
+2025-10-13T12:37:22.9027661Z Temporarily overriding HOME='/home/runner/work/_temp/146a1041-036d-4e1f-a3d8-12d7310c3814' before making global git config changes
+2025-10-13T12:37:22.9028868Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-13T12:37:22.9033509Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T12:37:22.9067886Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-13T12:37:22.9099990Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-13T12:37:22.9369704Z fatal: No url found for submodule path 'ARBITRAGEXPLUS-IIII' in .gitmodules
+2025-10-13T12:37:22.9427720Z ##[warning]The process '/usr/bin/git' failed with exit code 128
+2025-10-13T12:37:22.9512804Z Cleaning up orphan processes

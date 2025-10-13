@@ -2,13 +2,14 @@
 
 echo "⏱️ CONFIGURANDO TIMEOUT DE BUILD (1800 segundos)..."
 
+# Ensure fly.toml exists
 if [ ! -f "fly.toml" ]; then
     echo "❌ fly.toml no existe. Creando plantilla..."
     cat > fly.toml <<EOF
 app = "arbitragexplus-api"
 
 [build]
-  builder = "heroku/buildpacks:20"
+  builder = "heroku/builder:22"
   timeout = 1800
 
 [env]
@@ -26,32 +27,46 @@ app = "arbitragexplus-api"
     port = 443
     handlers = ["http", "tls"]
 EOF
-    echo "✅ fly.toml generado con timeout=1800."
-    python alert-system.py --type=success --message="fly.toml creado con timeout=1800 segundos para builds pesados."
+    echo "✅ fly.toml generado con builder=heroku/builder:22 y timeout=1800."
+    python alert-system.py --type=success --message="fly.toml creado con builder=heroku/builder:22 y timeout=1800 segundos."
     exit 0
 fi
 
-# Verificar si ya tiene timeout
-if grep -q "^\[build\]" fly.toml && grep -q "timeout =" fly.toml; then
-    echo "✅ timeout ya configurado en fly.toml."
-    exit 0
+# Ensure [build] section exists
+if ! grep -q "^\[build\]" fly.toml; then
+    echo "⚠️ fly.toml no tiene [build]. Creando sección completa..."
+    # Add [build] section after app = "..."
+    sed -i '/^app =/a \
+[build]' fly.toml
+    echo "✅ Sección [build] creada."
+    python alert-system.py --type=warning --message="Sección [build] creada en fly.toml."
 fi
 
-# Si tiene [build] pero sin timeout → añadirlo
-if grep -q "^\[build\]" fly.toml; then
-    echo "⚠️ fly.toml tiene [build] pero sin timeout. Añadiendo..."
-    sed -i '/^\[build\]/a\  timeout = 1800' fly.toml
-    echo "✅ timeout=1800 añadido a [build]."
-    python alert-system.py --type=warning --message="timeout=1800 añadido a fly.toml para evitar error 'io: read/write on closed pipe'."
-else
-    # Si no tiene [build] → añadirlo completo
-    echo "⚠️ fly.toml no tiene [build]. Creando sección completa con timeout..."
-    sed -i '/^app =/a\
-\
-[build]\
-  builder = "heroku/buildpacks:20"\
-  timeout = 1800' fly.toml
-    echo "✅ Sección [build] con timeout=1800 añadida."
-    python alert-system.py --type=warning --message="Sección [build] con timeout=1800 añadida a fly.toml para evitar error de pipe."
+# Ensure builder is heroku/builder:22
+if ! grep -q "builder = \"heroku/builder:22\"" fly.toml; then
+    echo "⚠️ Builder no es heroku/builder:22 o no está definido. Corrigiendo..."
+    # If builder exists, replace it. If not, add it.
+    if grep -q "builder =" fly.toml; then
+        sed -i 's/builder = .*/builder = "heroku\/builder:22"/' fly.toml
+    else
+        sed -i '/^\[build\]/a\  builder = "heroku/builder:22"' fly.toml
+    fi
+    echo "✅ Builder configurado a heroku/builder:22."
+    python alert-system.py --type=success --message="Builder en fly.toml configurado a heroku/builder:22."
 fi
+
+# Ensure timeout is 1800
+if ! grep -q "timeout = 1800" fly.toml; then
+    echo "⚠️ Timeout no es 1800 o no está definido. Corrigiendo..."
+    # If timeout exists, replace it. If not, add it.
+    if grep -q "timeout =" fly.toml; then
+        sed -i 's/timeout = .*/timeout = 1800/' fly.toml
+    else
+        sed -i '/^\[build\]/a\  timeout = 1800' fly.toml
+    fi
+    echo "✅ Timeout configurado a 1800."
+    python alert-system.py --type=success --message="Timeout en fly.toml configurado a 1800."
+fi
+
+echo "✅ fly.toml verificado y configurado correctamente."
 

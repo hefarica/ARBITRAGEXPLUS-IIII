@@ -1,0 +1,47 @@
+﻿2025-10-13T17:42:10.9066274Z ##[debug]Evaluating condition for step: 'Post Run actions/checkout@v4'
+2025-10-13T17:42:10.9068466Z ##[debug]Evaluating: always()
+2025-10-13T17:42:10.9068807Z ##[debug]Evaluating always:
+2025-10-13T17:42:10.9069513Z ##[debug]=> true
+2025-10-13T17:42:10.9069878Z ##[debug]Result: true
+2025-10-13T17:42:10.9070498Z ##[debug]Starting: Post Run actions/checkout@v4
+2025-10-13T17:42:10.9116117Z ##[debug]Loading inputs
+2025-10-13T17:42:10.9117041Z ##[debug]Evaluating: github.repository
+2025-10-13T17:42:10.9117314Z ##[debug]Evaluating Index:
+2025-10-13T17:42:10.9117540Z ##[debug]..Evaluating github:
+2025-10-13T17:42:10.9117787Z ##[debug]..=> Object
+2025-10-13T17:42:10.9118001Z ##[debug]..Evaluating String:
+2025-10-13T17:42:10.9118233Z ##[debug]..=> 'repository'
+2025-10-13T17:42:10.9118511Z ##[debug]=> 'hefarica/ARBITRAGEXPLUS-IIII'
+2025-10-13T17:42:10.9118814Z ##[debug]Result: 'hefarica/ARBITRAGEXPLUS-IIII'
+2025-10-13T17:42:10.9120348Z ##[debug]Evaluating: github.token
+2025-10-13T17:42:10.9120603Z ##[debug]Evaluating Index:
+2025-10-13T17:42:10.9120859Z ##[debug]..Evaluating github:
+2025-10-13T17:42:10.9121093Z ##[debug]..=> Object
+2025-10-13T17:42:10.9121298Z ##[debug]..Evaluating String:
+2025-10-13T17:42:10.9121505Z ##[debug]..=> 'token'
+2025-10-13T17:42:10.9122190Z ##[debug]=> '***'
+2025-10-13T17:42:10.9122508Z ##[debug]Result: '***'
+2025-10-13T17:42:10.9149302Z ##[debug]Loading env
+2025-10-13T17:42:10.9153281Z Post job cleanup.
+2025-10-13T17:42:11.0062083Z ##[debug]Getting git version
+2025-10-13T17:42:11.0076096Z [command]/usr/bin/git version
+2025-10-13T17:42:11.0112075Z git version 2.51.0
+2025-10-13T17:42:11.0134554Z ##[debug]0
+2025-10-13T17:42:11.0135194Z ##[debug]git version 2.51.0
+2025-10-13T17:42:11.0135472Z ##[debug]
+2025-10-13T17:42:11.0136359Z ##[debug]Set git useragent to: git/2.51.0 (github-actions-checkout)
+2025-10-13T17:42:11.0139242Z ::add-mask::***
+2025-10-13T17:42:11.0154004Z Temporarily overriding HOME='/home/runner/work/_temp/f2500b93-cf8e-4dbf-841a-5d13bf48179c' before making global git config changes
+2025-10-13T17:42:11.0155105Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-13T17:42:11.0159439Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ARBITRAGEXPLUS-IIII/ARBITRAGEXPLUS-IIII
+2025-10-13T17:42:11.0186540Z ##[debug]0
+2025-10-13T17:42:11.0187058Z ##[debug]
+2025-10-13T17:42:11.0193495Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-13T17:42:11.0219146Z ##[debug]1
+2025-10-13T17:42:11.0219663Z ##[debug]
+2025-10-13T17:42:11.0225069Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-13T17:42:11.0497966Z fatal: No url found for submodule path 'ARBITRAGEXPLUS-IIII' in .gitmodules
+2025-10-13T17:42:11.0511948Z ##[debug]Unsetting HOME override
+2025-10-13T17:42:11.0540331Z ##[warning]The process '/usr/bin/git' failed with exit code 128
+2025-10-13T17:42:11.0577253Z ##[debug]Node Action run completed with exit code 0
+2025-10-13T17:42:11.0579534Z ##[debug]Finishing: Post Run actions/checkout@v4
