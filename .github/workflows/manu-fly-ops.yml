@@ -50,7 +50,7 @@ jobs:
         with:
           version: 0.3.194 # Specified version for stability
       - name: Debug FLY_API_TOKEN
-        run: echo "FLY_API_TOKEN is set: ${#FLY_API_TOKEN} characters long"
+        run: echo "FLY_API_TOKEN is set: $(echo $FLY_API_TOKEN | wc -c) characters long"
       - name: Deploy
         run: |
           flyctl deploy --remote-only --app ${{ env.FLY_APP }} --strategy immediate
