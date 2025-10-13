@@ -1,0 +1,31 @@
+name: Repo Guardian
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar deps del guardian
+        run: |
+          corepack enable || true
+          npm -v
+      - name: Validaciones
+        run: |
+          node tools/ci/guard/check-workdirs.mjs
+          node tools/ci/guard/check-mocks.mjs
+          node tools/ci/guard/check-env-examples.mjs
+          node tools/ci/guard/check-sheets-contract.mjs
+      - name: Resumen de cambios
+        run: node tools/ci/guard/print-changes.mjs

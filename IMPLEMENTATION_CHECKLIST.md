@@ -60,7 +60,13 @@
 - [ ] **T0058** (P0) — SHEETS — SHEETS: tarea #58
 - [ ] **T0059** (P2) — SHEETS — SHEETS: tarea #59
 - [ ] **T0060** (P2) — SHEETS — SHEETS: tarea #60
-- [ ] **T0061** (P0) — APPS_SCRIPT — APPS_SCRIPT: tarea #1
+- [x] **T0061** (P0) — APPS_SCRIPT — APPS_SCRIPT: Implementar funciones para obtener valores de rangos nombrados.
+- [x] **T0062** (P2) — APPS_SCRIPT — APPS_SCRIPT: Implementar funciones para establecer validaciones de datos.
+- [x] **T0063** (P1) — APPS_SCRIPT — APPS_SCRIPT: Implementar funciones para configurar disparadores (triggers) basados en eventos.
+- [x] **T0064** (P0) — APPS_SCRIPT — APPS_SCRIPT: Implementar manejador de eventos para ediciones en la hoja de cálculo (`onEditHandler`).
+- [x] **T0065** (P1) — APPS_SCRIPT — APPS_SCRIPT: Implementar función para sincronización periódica de datos (`syncDataPeriodically`).
+- [x] **T0066** (P1) — APPS_SCRIPT — APPS_SCRIPT: Implementar función `onInstall` para inicializar la configuración avanzada.
+- [x] **T0067** (P2) — APPS_SCRIPT — APPS_SCRIPT: Actualizar la función `onOpen` para incluir la inicialización de validaciones y triggers.
 - [ ] **T0062** (P2) — APPS_SCRIPT — APPS_SCRIPT: tarea #2
 - [ ] **T0063** (P1) — APPS_SCRIPT — APPS_SCRIPT: tarea #3
 - [ ] **T0064** (P0) — APPS_SCRIPT — APPS_SCRIPT: tarea #4

@@ -84,3 +84,136 @@ function _walk(node, parts){
   const next = node ? node[head] : null;
   return _walk(next, tail);
 }
+
+
+
+/**
+ * Función para obtener valores de un rango nombrado en la hoja de cálculo.
+ * @param {string} namedRangeName El nombre del rango nombrado.
+ * @return {Array<Array<any>>} Los valores del rango nombrado.
+ */
+function getNamedRangeValues(namedRangeName) {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const namedRange = spreadsheet.getRangeByName(namedRangeName);
+  if (!namedRange) {
+    throw new Error(`Rango nombrado '${namedRangeName}' no encontrado.`);
+  }
+  return namedRange.getValues();
+}
+
+/**
+ * Función para establecer validaciones de datos en un rango específico.
+ * @param {string} sheetName El nombre de la hoja.
+ * @param {string} rangeA1 La notación A1 del rango.
+ * @param {Array<string>} values Los valores permitidos para la validación de lista.
+ */
+function setDataValidation(sheetName, rangeA1, values) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error(`Hoja '${sheetName}' no encontrada.`);
+
+  const range = sheet.getRange(rangeA1);
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(values)
+    .setAllowInvalid(false)
+    .setHelpText('Seleccione un valor de la lista.')
+    .build();
+  range.setDataValidation(rule);
+}
+
+/**
+ * Función para configurar disparadores (triggers) basados en eventos.
+ * Por ejemplo, un disparador al editar la hoja para validar datos o ejecutar acciones.
+ */
+function setupTriggers() {
+  // Eliminar disparadores existentes para evitar duplicados
+  const allTriggers = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < allTriggers.length; i++) {
+    ScriptApp.deleteTrigger(allTriggers[i]);
+  }
+
+  // Crear un disparador al editar la hoja
+  ScriptApp.newOnEditTrigger(onEditHandler)
+    .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
+    .onEdit()
+    .create();
+
+  // Crear un disparador de tiempo para sincronizar periódicamente (ej. cada hora)
+  ScriptApp.newTrigger("syncDataPeriodically")
+    .timeBased()
+    .everyHours(1)
+    .create();
+}
+
+/**
+ * Manejador de eventos para ediciones en la hoja de cálculo.
+ * @param {GoogleAppsScript.Events.SheetsOnEdit} e El objeto de evento de edición.
+ */
+function onEditHandler(e) {
+  const range = e.range;
+  const sheet = range.getSheet();
+  const sheetName = sheet.getName();
+  const row = range.getRow();
+  const col = range.getColumn();
+  const oldValue = e.oldValue;
+  const newValue = e.value;
+
+  // Ejemplo de validación: Asegurar que la columna B de la hoja 'Parametros' solo contenga números
+  if (sheetName === 'Parametros' && col === 2) {
+    if (isNaN(parseFloat(newValue))) {
+      SpreadsheetApp.getActive().toast('Error: El valor en la columna B debe ser un número.', 'Validación de Datos', 5);
+      range.setValue(oldValue); // Revertir al valor anterior
+    }
+  }
+
+  // Ejemplo de automatización: Si se edita una celda específica, ejecutar 'pushConfig'
+  if (sheetName === 'Config' && row === 1 && col === 2) { // Suponiendo que la celda B1 de la hoja 'Config' es un interruptor
+    if (newValue === 'TRUE') {
+      pushConfig();
+      SpreadsheetApp.getActive().toast('Configuración enviada automáticamente.', 'Automatización', 5);
+    }
+  }
+}
+
+/**
+ * Función que se ejecuta periódicamente para sincronizar datos.
+ */
+function syncDataPeriodically() {
+  try {
+    refreshPools();
+    syncThresholds();
+    SpreadsheetApp.getActive().toast('Sincronización periódica completada.', 'Automatización', 5);
+  } catch (e) {
+    SpreadsheetApp.getActive().toast('Error en la sincronización periódica: ' + e.message, 'Error', 10);
+  }
+}
+
+/**
+ * Función para inicializar la configuración avanzada al abrir la hoja.
+ */
+function onInstall() {
+  onOpen();
+  setupTriggers();
+  // Ejemplo de configuración de validaciones iniciales
+  // const availableOptions = ['Option A', 'Option B', 'Option C'];
+  // setDataValidation('Algoritmo', 'B4:Z4', availableOptions);
+}
+
+// Actualizar la función onOpen para incluir la inicialización de validaciones y triggers
+function onOpen_updated() {
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('⚡ ' + APP_NAME)
+    .addItem('Push Config', 'pushConfig')
+    .addItem('Refresh Pools', 'refreshPools')
+    .addItem('Sync Thresholds', 'syncThresholds')
+    .addSeparator()
+    .addItem('Clear Exec Queue', 'clearQueue')
+    .addSeparator()
+    .addItem('Setup Advanced Config', 'onInstall') // Añadir opción para configurar validaciones y triggers
+    .addToUi();
+}
+
+// Reemplazar la función onOpen original con la actualizada
+function onOpen() {
+  onOpen_updated();
+}
+

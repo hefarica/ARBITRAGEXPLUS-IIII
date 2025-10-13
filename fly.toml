@@ -1,0 +1,29 @@
+[app]
+name = "arbitragexplus-api"
+primary_region = "scl"
+
+[build]
+builder = "paketobuildpacks/builder-jammy-base"
+
+[env]
+PORT = "8080"
+
+[http_service]
+internal_port = 8080
+force_https = true
+auto_stop_machines = true
+auto_start_machines = true
+min_machines_running = 0
+processes = ["app"]
+
+[[vm]]
+memory = "256mb"
+cpu_kind = "shared"
+cpu_count = 1
+
+[deploy]
+release_command = "cd services/api-server && npm ci && npm run build"
+
+[[processes]]
+app = "cd services/api-server && npm start"
+

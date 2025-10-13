@@ -1,0 +1,38 @@
+name: MANU Pipeline
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    - run: node SCRIPTS/verify-structure.js
+    - run: node SCRIPTS/check_fly_config.js
+    - run: node SCRIPTS/changed-files.js
+    - uses: actions/upload-artifact@v4
+      with:
+        name: manu-sanity
+        path: changed-files.txt
+  build:
+    needs: sanity
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    - run: cd services/api-server && npm ci && npm run build
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: superfly/flyctl-actions/setup-flyctl@v1
+    - env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      run: flyctl deploy --remote-only
