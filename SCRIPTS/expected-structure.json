@@ -2,7 +2,7 @@
   "paths": [
     "fly.toml",
     "services/api-server/package.json",
-    "services/api-server/src/index.ts",
+    "services/api-server/src/server.ts",
     "services/api-server/tsconfig.json"
   ]
 }
