@@ -1,0 +1,29 @@
+name: Bug report
+description: Reporta un problema reproducible
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Descripción
+      description: ¿Qué sucede y qué esperabas?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Pasos para reproducir
+      description: Lista clara de pasos y entorno
+      placeholder: |
+        1. Ir a ...
+        2. Ejecutar ...
+        3. Resultado ...
+        4. Esperado ...
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Commit / SHA
+      description: SHA del commit con error
+  - type: textarea
+    attributes:
+      label: Logs/adjuntos
