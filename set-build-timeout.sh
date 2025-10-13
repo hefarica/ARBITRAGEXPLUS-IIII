@@ -36,8 +36,8 @@ fi
 if ! grep -q "^\[build\]" fly.toml; then
     echo "⚠️ fly.toml no tiene [build]. Creando sección completa..."
     # Add [build] section after app = "..."
-    sed -i '/^app =/a \
-[build]' fly.toml
+    sed -i 
+'s/^app =.*/&\n\n[build]/' fly.toml
     echo "✅ Sección [build] creada."
     python alert-system.py --type=warning --message="Sección [build] creada en fly.toml."
 fi

@@ -2,7 +2,8 @@ app = "arbitragexplus-api"
 
 [build]
   timeout = 1800
-  builder = "heroku/builder:22"
+  builder = "heroku/buildpacks/nodejs:22"
+  build-arg = {"NODE_ENV" = "production"}
 
 [env]
   NODE_ENV = "production"
@@ -18,3 +19,4 @@ app = "arbitragexplus-api"
   [[services.ports]]
     port = 443
     handlers = ["http", "tls"]
+

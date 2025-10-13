@@ -1,25 +1,14 @@
 {
-  "name": "arbitragexplus-iiii",
+  "name": "arbitragexplus-api",
   "version": "1.0.0",
-  "description": "Monorepo for ARBITRAGEXPLUS-IIII project",
-  "main": "index.js",
+  "description": "Backend service for ARBITRAGEXPLUS-IIII",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "pnpm -r dev",
-    "build": "pnpm -r build",
-    "start": "pnpm -r start",
-    "db:generate": "drizzle-kit generate:pg",
-    "db:migrate": "ts-node db/migrate.ts",
-    "db:studio": "drizzle-kit studio"
+    "start": "node server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devDependencies": {
-    "drizzle-kit": "^0.20.14",
-    "dotenv": "^16.4.5",
-    "postgres": "^3.4.3",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.4.5"
-  }
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "author": "Manus AI",
+  "license": "MIT"
 }
