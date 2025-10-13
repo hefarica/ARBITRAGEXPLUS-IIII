@@ -1,18 +1,9 @@
 # ALERTAS y Fallos – MANU Fly Ops
 
-## Política
-- **Fail Fast**: si algo crítico falta (rutas, fly.toml mal formado, build roto), se aborta el deploy.
-- **Mensajes claros**: cada script imprime la causa exacta y ejemplo de solución.
-- **No cierres** la tarea hasta que todos los checks y health endpoints estén OK.
-
-## Estados sugeridos
-- `ACTIVO` (verde): health 200 y últimas releases OK.
-- `EN PAUSA` (amarillo): pipeline pausado o despliegue manual pendiente.
-- `ADVERTENCIA` (naranja): warnings (imports huérfanos, paths sospechosos).
-- `DETENIDO` (rojo): health 5xx o deploy fallido.
-- `POR FAVOR REVISAR` (morado): intervención manual requerida (estructura o fly.toml).
-
-## Recuperación
-1. Leer logs del job que falló.
-2. Corregir en el repo (no en producción).
-3. Commit + push → pipeline vuelve a correr.
+- **FLY_CONFIG_APP_STRING**: El campo `app` en `fly.toml` **debe ser string**. Si aparece el error:
+  `json: cannot unmarshal object into Go struct field Config.app of type string` ⇒ Corrige a `app = "arbitragexplus-api"`.
+- **DEAD_IMPORTS**: Imports a `*.js` inexistentes desde `src/*.ts`. Solución:
+  - Cambiar imports a `.ts` (TypeScript resuelve sin extensión) o
+  - Ajustar `paths`/`baseUrl` en `tsconfig.json` y compilar.
+- **SERVER_LISTEN**: Si no escucha en `0.0.0.0:3000`, Fly no expondrá el servicio. Ver `validate-index-listen.mjs`.
+- **HEALTH_FAIL**: Si `/health` no es 200/`ok`, abortar release y abrir Issue con template *ops_task*.

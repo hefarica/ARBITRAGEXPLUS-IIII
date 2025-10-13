@@ -1,6 +1,6 @@
-# Template fly.toml (monorepo api-server en services/api-server)
-app = "REEMPLAZA_CON_TU_APP"
-primary_region = "tokyo"
+# Fly.io config – válido
+app = "arbitragexplus-api"
+primary_region = "mia"
 
 [build]
   buildpacks = ["heroku/nodejs"]
@@ -15,7 +15,7 @@ primary_region = "tokyo"
 [[services]]
   protocol = "tcp"
   internal_port = 3000
-  ports = ["80", "443"]
+  ports = ["80","443"]
 
 [[vm]]
   memory = "1gb"

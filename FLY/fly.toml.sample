@@ -1,0 +1,3 @@
+app = "arbitragexplus-api"
+[http_service]
+  internal_port = 3000

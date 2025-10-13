@@ -1,0 +1,2 @@
+- [ ] fly.toml en raíz
+- [ ] tsconfig outDir=dist

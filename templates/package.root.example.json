@@ -1,0 +1,10 @@
+{
+  "name": "arbitragexplus-iiii",
+  "version": "1.0.0",
+  "main": "services/api-server/dist/index.js",
+  "scripts": {
+    "build": "tsc --build",
+    "start": "node services/api-server/dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only services/api-server/src/index.ts"
+  }
+}
