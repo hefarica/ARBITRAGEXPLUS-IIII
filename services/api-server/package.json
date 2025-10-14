@@ -1,16 +1,25 @@
 {
-  "name":"arbitragexplus-iiii",
-  "version":"1.0.0",
-  "main":"services/api-server/dist/index.js",
-  "scripts":{
-    "build":"tsc --build",
-    "start":"node services/api-server/dist/index.js",
-    "dev":"ts-node-dev --respawn --transpile-only services/api-server/src/index.ts",
-    "manu:verify":"node scripts/verify-structure.js",
-    "manu:changed":"node scripts/changed-files.js",
-    "manu:check-fly":"node scripts/check_fly_config.js"
+  "name": "arbitragexplus-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "npx tsx watch src/server.ts",
+    "lint": "echo 'Linting would be implemented here'",
+    "test": "echo 'Testing would be implemented here'"
   },
-  "engines":{"node":">=18"},
-  "devDependencies":{"typescript":"^5.4.5","ts-node-dev":"^2.0.0"},
-  "dependencies":{"@fastify/cors":"^9.0.0","fastify":"^4.26.0"}
+  "dependencies": {
+    "fastify": "^4.26.2",
+    "@fastify/cors": "^9.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsx": "^4.7.0",
+    "@types/node": "^20.11.25"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
 }
